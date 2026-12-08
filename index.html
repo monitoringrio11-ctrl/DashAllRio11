@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard รายงานงบประมาณและสถานะดำเนินงาน - ชป.11</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #e6f0fa;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(2, 136, 209, 0.10) 0px, transparent 50%),
+        radial-gradient(at 90% 20%, rgba(13, 71, 161, 0.10) 0px, transparent 50%),
+        radial-gradient(at 50% 90%, rgba(0, 151, 167, 0.08) 0px, transparent 50%),
+        linear-gradient(180deg, #e3f2fd 0%, #f0f7ff 45%, #e1f5fe 100%);
+      background-attachment: fixed;
+      color: #333;
+      padding: 20px;
+      padding-bottom: 60px !important;
+    }
+    #overviewCaptureArea {
+      position: relative;
+      border-radius: 16px;
+    }
+    .main-header {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #072a60 0%, #0d47a1 50%, #0288d1 100%);
+      color: white;
+      border-radius: 14px;
+      padding: 22px 26px;
+      box-shadow: 0 6px 20px rgba(13, 71, 161, 0.25);
+      border-bottom: 4px solid #4fc3f7;
+    }
+    .main-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath fill='rgba(255,255,255,0.10)' d='M0,40 C320,100 420,0 740,50 C1060,100 1200,10 1440,60 L1440,100 L0,100 Z'/%3E%3Cpath fill='rgba(255,255,255,0.07)' d='M0,70 C380,10 520,100 880,40 C1160,0 1300,80 1440,30 L1440,100 L0,100 Z'/%3E%3C/svg%3E");
+      background-size: 100% 100%;
+      pointer-events: none;
+    }
+    .btn-line-export {
+      background: linear-gradient(135deg, #00b900 0%, #06c755 100%);
+      color: #ffffff !important;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      box-shadow: 0 3px 10px rgba(0, 185, 0, 0.3);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-line-export:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(0, 185, 0, 0.45);
+      background: linear-gradient(135deg, #009900 0%, #05b34c 100%);
+    }
+    .btn-full-export {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff !important;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.55);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      backdrop-filter: blur(4px);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-full-export:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.32);
+    }
+    .btn-line-export:disabled, .btn-full-export:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .export-dropdown-menu {
+      position: fixed;
+      z-index: 10050;
+      min-width: 295px;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 32px rgba(13, 43, 78, 0.24);
+      padding: 6px;
+      display: none;
+    }
+    .export-dropdown-menu.open {
+      display: block;
+    }
+    .export-dropdown-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      font-family: 'Sarabun', sans-serif;
+    }
+    .export-dropdown-item:hover {
+      background-color: #f0f7ff;
+    }
+    .export-item-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .export-item-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .export-item-sub {
+      font-size: 0.76rem;
+      color: #64748b;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .export-dropdown-divider {
+      height: 1px;
+      background-color: #e2e8f0;
+      margin: 4px 6px;
+    }
+    .card-custom {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      background-color: #ffffff;
+      height: 100%;
+    }
+    .section-title-disburse {
+      border-left: 5px solid #0d47a1;
+      padding-left: 12px;
+      font-weight: 700;
+      color: #0d47a1;
+      margin-bottom: 20px;
+    }
+    .section-title-status {
+      border-left: 5px solid #2e7d32;
+      padding-left: 12px;
+      font-weight: 700;
+      color: #2e7d32;
+      margin-bottom: 20px;
+    }
+    .source-header {
+      color: white;
+      padding: 12px 20px;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .badge-agency {
+      background-color: #e8eaf6;
+      color: #1a237e;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .chart-container {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+    .chart-container-pie {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+    .activity-pie-box {
+      background-color: #f8fbff;
+      border: 1px solid #dbeafe;
+    }
+    .activity-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .activity-legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+    .activity-legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .activity-color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .activity-legend-name {
+      color: #1e293b;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .activity-legend-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .activity-pct-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      min-width: 56px;
+      text-align: center;
+    }
+    .progress-thin {
+      height: 8px;
+      border-radius: 4px;
+    }
+
+    /* =========================================================
+       ✨ เพิ่มสไตล์กล่องหมุนโหลด (Loading Overlay & Spinner)
+       ========================================================= */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(240, 244, 248, 0.95);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #e2e8f0;
+      border-top: 5px solid #0d47a1;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 10px rgba(13, 71, 161, 0.15);
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0d47a1;
+      letter-spacing: 0.5px;
+    }
+
+    .loading-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* ========================================================
+       📱 ปรับแต่งการแสดงผลบนมือถือ (Mobile Responsive)
+       ======================================================== */
+    @media (max-width: 768px) {
+      body {
+        padding: 8px !important;
+        font-size: 14px;
+      }
+
+      .card-container, .summary-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card {
+        width: 100% !important;
+        padding: 12px !important;
+        margin-bottom: 10px !important;
+        border-radius: 10px !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05) !important;
+      }
+
+      .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      th, td {
+        padding: 8px 10px !important;
+        font-size: 13px;
+      }
+
+      h1, .header-title, .title {
+        font-size: 1.25rem !important;
+        line-height: 1.3 !important;
+        margin-bottom: 8px !important;
+        text-align: center;
+      }
+
+      h2, .sub-title {
+        font-size: 1.1rem !important;
+        margin-bottom: 6px !important;
+      }
+
+      h3 {
+        font-size: 1.0rem !important;
+      }
+
+      header, .header-container, .top-bar {
+        padding: 10px 12px !important;
+        margin-bottom: 12px !important;
+        border-radius: 8px;
+      }
+
+      .subtitle-text, .update-date, p {
+        font-size: 0.85rem !important;
+        color: #F5F5F5 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">🔄 กำลังโหลดข้อมูล...</div>
+</div>
+
+<div class="container-fluid" id="overviewCaptureArea">
+  
+  <div class="main-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div style="z-index: 2;">
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge bg-info text-dark fw-bold px-2 py-1" style="font-size: 0.75rem;">กรมชลประทาน (RID)</span>
+        <span class="text-white-50" style="font-size: 0.82rem;">สำนักงานชลประทานที่ 11</span>
+      </div>
+      <h3 class="m-0 fw-bold">🌊 Dashboard รายงานงบประมาณและสถานะดำเนินงาน สำนักงานชลประทานที่ 11</h3>
+      <p class="m-0 mt-1 opacity-75" id="updateText">ข้อมูล ณ วันที่: กำลังโหลด...</p>
+    </div>
+    <div class="text-end d-flex flex-column align-items-end gap-2" style="z-index: 2;">
+      <div class="d-flex gap-2 flex-wrap justify-content-end">
+        <span class="badge bg-warning text-dark fs-6 px-3 py-2 shadow-sm">ใช้งานปกติ: <span id="totalCount">0</span> รายการ</span>
+        <span class="badge bg-danger text-white fs-6 px-3 py-2 shadow-sm">ยกเลิก: <span id="cancelledCount">0</span> รายการ</span>
+      </div>
+      <div class="d-flex gap-2 flex-wrap justify-content-end no-export mt-1">
+        <button type="button" id="btnExportInfographic" class="btn-line-export" onclick="toggleExportMenu(event)">
+          📸 โหลดภาพ Infographic ▾
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="section-title-disburse m-0">💰 1. ผลการเบิกจ่ายงบประมาณ (จำแนกตามแหล่งงบประมาณ ➔ เรียงตาม % เบิกจ่ายมากไปน้อย)</h4>
+      <div class="w-25 no-export">
+        <input type="text" id="searchKeyword" class="form-control form-control-sm" placeholder="🔍 ค้นหาหน่วยงาน / แหล่งงบ..." onkeyup="filterDisbursementData()">
+      </div>
+    </div>
+    
+    <div class="row g-4 mb-4">
+      <div class="col-lg-5">
+        <div class="card card-custom p-3">
+          <h6 class="fw-bold text-center text-primary mb-3">🍩 สัดส่วนงบประมาณจัดสรร (ล้านบาท)</h6>
+          <div class="chart-container"><canvas id="disburseDonutChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="card card-custom p-3">
+          <h6 class="fw-bold text-center text-primary mb-3">📊 ร้อยละผลการเบิกจ่ายแยกตามประเภทงบ (%)</h6>
+          <div class="chart-container"><canvas id="disburseBarChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🥧 สรุปแผนภูมิวงกลม แบ่งตามกิจกรรมใต้ผลผลิต (คอลัมน์ BS) -->
+    <div class="card card-custom p-3 p-md-4 mb-4" id="activityPieSection" style="border-top: 4px solid #0288d1;">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h5 class="fw-bold text-primary m-0">🥧 สรุปสัดส่วนตามกิจกรรมใต้ผลผลิต</h5>
+          <div class="text-muted small mt-1" id="activitySummarySubtitle">กำลังโหลดข้อมูลกิจกรรมใต้ผลผลิต...</div>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap no-export">
+          <label for="activitySourceFilter" class="fw-bold text-primary small mb-0 text-nowrap">🏷️ เลือกแหล่งงบ:</label>
+          <select id="activitySourceFilter" class="form-select form-select-sm fw-semibold" style="min-width: 220px; width: auto; border-color: #90caf9;" onchange="renderActivityPieCharts()">
+            <option value="all">ทั้งหมด (ทุกแหล่งงบ)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="activity-pie-box p-3 rounded-3 h-100">
+            <h6 class="fw-bold text-center text-primary mb-1">🥧 สัดส่วนงบประมาณจัดสรร (ล้านบาท)</h6>
+            <div class="text-center small text-muted mb-2" id="activityAllocTotalLabel"></div>
+            <div class="chart-container-pie" id="activityAllocChartWrap"><canvas id="activityAllocPieChart"></canvas></div>
+            <div id="activityAllocEmpty" class="text-center text-muted py-5 d-none">ไม่มีข้อมูลงบประมาณจัดสรรในแหล่งงบที่เลือก</div>
+            <div id="activityAllocLegend" class="activity-legend mt-3"></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="activity-pie-box p-3 rounded-3 h-100">
+            <h6 class="fw-bold text-center text-success mb-1">🥧 สัดส่วนผลเบิกจ่าย (ล้านบาท)</h6>
+            <div class="text-center small text-muted mb-2" id="activityPaidTotalLabel"></div>
+            <div class="chart-container-pie" id="activityPaidChartWrap"><canvas id="activityPaidPieChart"></canvas></div>
+            <div id="activityPaidEmpty" class="text-center text-muted py-5 d-none">ยังไม่มีผลการเบิกจ่ายในแหล่งงบที่เลือก</div>
+            <div id="activityPaidLegend" class="activity-legend mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="disbursementSourcesContainer"></div>
+  </div>
+
+  <hr class="my-5">
+
+  <div class="mb-5">
+    <h4 class="section-title-status">📌 2. สรุปผลการดำเนินงาน </h4>
+    
+    <div class="row g-4 mb-4">
+      <div class="col-lg-5">
+        <div class="card card-custom p-3">
+          <h6 class="fw-bold text-center text-success mb-3">🍕 สัดส่วนผลการดำเนินงานทุกโครงการ</h6>
+          <div class="chart-container"><canvas id="statusPieChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="card card-custom p-3">
+          <h6 class="fw-bold text-center text-success mb-3">📊 จำนวนรายการตามขั้นตอน แยกตามแหล่งงบประมาณ</h6>
+          <div class="chart-container"><canvas id="statusBarChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-custom p-4">
+      <h6 class="fw-bold text-success mb-3">📋 ตารางสรุปจำนวนรายการตามขั้นตอนการดำเนินงาน</h6>
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle text-center">
+          <thead class="table-success">
+            <tr>
+              <th class="text-start">แหล่งงบประมาณ</th>
+              <th style="color: #2e7d32;">แล้วเสร็จ (≥99%)</th>
+              <th style="color: #0288d1;">อยู่ระหว่างก่อสร้าง/จัดซื้อ (เบิกจ่ายแล้ว หรือ มีข้อผูกพัน)</th>
+              <th style="color: #ed6c02;">ระหว่างจัดซื้อ/จัดจ้าง (ยังไม่เบิกจ่าย & ไม่มีข้อผูกพัน)</th>
+              <th style="color: #d32f2f;">ยกเลิก</th>
+              <th>รวมจำนวนรายการ</th>
+            </tr>
+          </thead>
+          <tbody id="statusTableBody">
+            <tr><td colspan="6" class="text-center text-muted py-4">กำลังโหลดข้อมูล...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- เมนูตัวเลือกรูปแบบการดาวน์โหลดภาพ (อยู่นอก main-header เพื่อไม่ให้ถูก overflow:hidden ตัดขอบ) -->
+<div id="exportModeMenu" class="export-dropdown-menu no-export" onclick="event.stopPropagation()">
+  <button type="button" class="export-dropdown-item" onclick="handleExportSelect('line')">
+    <span class="export-item-icon" style="background: #e8f5e9; color: #009900;">💬</span>
+    <div>
+      <div class="export-item-title">ส่ง LINE (แบบเดิม)</div>
+      <div class="export-item-sub">ภาพสรุปแนวตั้งครบทุกรายละเอียดและตารางรายหน่วยงาน</div>
+    </div>
+  </button>
+  <div class="export-dropdown-divider"></div>
+  <button type="button" class="export-dropdown-item" onclick="handleExportSelect('ppt')">
+    <span class="export-item-icon" style="background: #fff3e0; color: #e65100;">🖥️</span>
+    <div>
+      <div class="export-item-title">PPT Slide 16:9 (1 แผ่น)</div>
+      <div class="export-item-sub">ขนาด 16:9 ครบทุกกราฟและทุกโครงการ/หน่วยงาน พอดี 1 สไลด์</div>
+    </div>
+  </button>
+</div>
+
+<script>
+// 🌟 DYNAMIC: สีและลำดับประจำประเภทงบประมาณ (รองรับทุกปีงบประมาณอัตโนมัติ)
+let sdColorMap = {};
+let sdOrderList = [];
+
+function getBudgetColor(label, apiColor) {
+  if (apiColor) return apiColor;
+  if (sdColorMap[label]) return sdColorMap[label];
+  label = String(label || '');
+  if (label.indexOf('พ.ร.บ.') >= 0 && label.indexOf('กัน') < 0 && label.indexOf('เพิ่มเติม') < 0) return '#1565C0';
+  if (label.indexOf('กลาง') >= 0 && label.indexOf('กัน') < 0) return '#0D47A1';
+  if (label.indexOf('กลาง') >= 0 && label.indexOf('กัน') >= 0) return '#1B5E20';
+  if (label.indexOf('พ.ร.บ.') >= 0 && label.indexOf('กัน') >= 0) return '#E65100';
+  if (label.indexOf('เพิ่มเติม') >= 0) return '#42A5F5';
+  if (label.indexOf('หมุนเวียน') >= 0) return '#6A1B9A';
+  return '#757575';
+}
+
+function getSrcSortOrder(label) {
+  const idx = sdOrderList.indexOf(label);
+  if (idx >= 0) return idx;
+  label = String(label || '');
+  if (label.indexOf('พ.ร.บ.') >= 0 && label.indexOf('กัน') < 0 && label.indexOf('เพิ่มเติม') < 0) return 101;
+  if (label.indexOf('กลาง') >= 0 && label.indexOf('กัน') < 0) return 102;
+  if (label.indexOf('กลาง') >= 0 && label.indexOf('กัน') >= 0) return 103;
+  if (label.indexOf('พ.ร.บ.') >= 0 && label.indexOf('กัน') >= 0) return 104;
+  if (label.indexOf('เพิ่มเติม') >= 0) return 105;
+  if (label.indexOf('หมุนเวียน') >= 0) return 106;
+  return 199;
+}
+
+function detectFiscalYear(data) {
+  if (data && data.fiscalYear) return String(data.fiscalYear);
+  const SD = (data && data.SD) || [];
+  for (let i = 0; i < SD.length; i++) {
+    const lbl = SD[i].label || '';
+    if (lbl.indexOf('กัน') < 0 && lbl.indexOf('เหลื่อม') < 0) {
+      const m = lbl.match(/(\d{2})/);
+      if (m) return String(2500 + parseInt(m[1], 10));
+    }
+  }
+  for (let i = 0; i < SD.length; i++) {
+    const lbl = SD[i].label || '';
+    if (lbl.indexOf('กัน') >= 0 || lbl.indexOf('เหลื่อม') >= 0) {
+      const m = lbl.match(/(\d{2})/);
+      if (m) return String(2500 + parseInt(m[1], 10) + 1);
+    }
+  }
+  return '';
+}
+
+// สีประจำขั้นตอนการดำเนินงาน
+const STATUS_COLORS = {
+  'แล้วเสร็จ': '#2e7d32',                           // เขียว
+  'อยู่ระหว่างดำเนินการก่อสร้าง/จัดซื้อ': '#0288d1',   // ฟ้า
+  'ระหว่างจัดซื้อ/จัดจ้าง': '#ed6c02',                // ส้ม
+  'ยกเลิก': '#d32f2f'                               // แดง
+};
+
+let rawAllProjects = [];
+let disburseDonutInstance = null;
+let disburseBarInstance = null;
+let activityAllocPieInstance = null;
+let activityPaidPieInstance = null;
+let statusPieInstance = null;
+let statusBarInstance = null;
+let activityColorMap = {};
+
+const ACTIVITY_PALETTE = [
+  '#1565C0', '#00897B', '#EF6C00', '#6A1B9A', '#C62828',
+  '#2E7D32', '#0288D1', '#F9A825', '#AD1457', '#3949AB',
+  '#00695C', '#D84315', '#558B2F', '#283593', '#8E24AA',
+  '#00838F', '#F57F17', '#6D4C41', '#546E7A', '#EC407A'
+];
+
+// ========================================================
+// 🌟 ฟังก์ชันตรวจสอบรายการยกเลิก และดึงสถานะโครงการ
+// ========================================================
+let apiStatusSummaryCache = null;
+
+function isProjectCancelled(proj) {
+  if (!proj || !Array.isArray(proj)) return false;
+  const rawStatus = String(proj[7] === null || proj[7] === undefined ? '' : proj[7]).trim();
+  return rawStatus === 'ยกเลิก' || rawStatus.indexOf('ยกเลิก') >= 0 || rawStatus === '1';
+}
+
+function evaluateProjectStatus(proj) {
+  if (!proj || !Array.isArray(proj)) return 'ระหว่างจัดซื้อ/จัดจ้าง';
+  if (isProjectCancelled(proj)) return 'ยกเลิก';
+  return String(proj[7] || '').trim() || 'ระหว่างจัดซื้อ/จัดจ้าง';
+}
+
+// คำนวณสรุปขั้นตอนตามแหล่งงบประมาณ (แสดงจำนวนในคอลัมน์ "ยกเลิก" และรวมใน "รวมจำนวนรายการ")
+function calculateStatusSummary(projects, useApiFallback = false) {
+  const summary = {};
+
+  projects.forEach(p => {
+    const src = p[1] || 'อื่นๆ';
+    const statusKey = evaluateProjectStatus(p);
+
+    if (!summary[src]) {
+      summary[src] = {
+        'แล้วเสร็จ': 0,
+        'อยู่ระหว่างดำเนินการก่อสร้าง/จัดซื้อ': 0,
+        'ระหว่างจัดซื้อ/จัดจ้าง': 0,
+        'ยกเลิก': 0,
+        'totalCount': 0
+      };
+    }
+
+    if (summary[src][statusKey] === undefined) {
+      summary[src][statusKey] = 0;
+    }
+    summary[src][statusKey] += 1;
+    summary[src]['totalCount'] += 1;
+  });
+
+  // กรณีไม่ได้กรองค้นหา หาก STATUS_SUMMARY จาก API มีจำนวนรายการยกเลิกที่ถูกตัดก่อนส่ง ALL ให้ดึงมาแสดงครบถ้วน
+  if (useApiFallback && apiStatusSummaryCache) {
+    Object.keys(apiStatusSummaryCache).forEach(src => {
+      const apiS = apiStatusSummaryCache[src];
+      if (!summary[src]) {
+        summary[src] = {
+          'แล้วเสร็จ': apiS['แล้วเสร็จ'] || 0,
+          'อยู่ระหว่างดำเนินการก่อสร้าง/จัดซื้อ': apiS['อยู่ระหว่างดำเนินการก่อสร้าง/จัดซื้อ'] || 0,
+          'ระหว่างจัดซื้อ/จัดจ้าง': apiS['ระหว่างจัดซื้อ/จัดจ้าง'] || 0,
+          'ยกเลิก': apiS['ยกเลิก'] || 0,
+          'totalCount': apiS['totalCount'] || 0
+        };
+      } else if ((apiS['ยกเลิก'] || 0) > (summary[src]['ยกเลิก'] || 0)) {
+        const diff = (apiS['ยกเลิก'] || 0) - (summary[src]['ยกเลิก'] || 0);
+        summary[src]['ยกเลิก'] = apiS['ยกเลิก'];
+        summary[src]['totalCount'] += diff;
+      }
+    });
+  }
+
+  return summary;
+}
+
+// ========================================================
+// 1. ฟังก์ชันจัดกลุ่มและสร้างตารางเบิกจ่าย (ไม่นำรายการยกเลิกมาคำนวณหรือแสดง)
+// ========================================================
+function renderGroupedDisbursement(projects) {
+  const container = document.getElementById('disbursementSourcesContainer');
+  container.innerHTML = '';
+
+  const activeProjects = (projects || []).filter(p => !isProjectCancelled(p));
+
+  if (activeProjects.length === 0) {
+    container.innerHTML = '<div class="card card-custom p-4 text-center text-muted">ไม่พบข้อมูลผลการเบิกจ่าย</div>';
+    return;
+  }
+
+  const sourceGroup = {};
+  activeProjects.forEach(p => {
+    const agency = p[0] || 'ไม่ระบุหน่วยงาน';
+    const src = p[1] || 'อื่นๆ';
+    const alloc = Number(p[3]) || 0;
+    const paid = Number(p[4]) || 0;
+    const budget = Number(p[8]) || 0;
+
+    if (!sourceGroup[src]) sourceGroup[src] = {};
+    if (!sourceGroup[src][agency]) {
+      sourceGroup[src][agency] = { cnt: 0, budget: 0, alloc: 0, paid: 0 };
+    }
+
+    sourceGroup[src][agency].cnt += 1;
+    sourceGroup[src][agency].budget += budget;
+    sourceGroup[src][agency].alloc += alloc;
+    sourceGroup[src][agency].paid += paid;
+  });
+
+  const sortedSources = Object.keys(sourceGroup).sort((a, b) => getSrcSortOrder(a) - getSrcSortOrder(b));
+  sortedSources.forEach(srcName => {
+    const agenciesObj = sourceGroup[srcName];
+    const themeColor = getBudgetColor(srcName);
+
+    let totalSrcBudget = 0;
+    let totalSrcAlloc = 0;
+    let totalSrcPaid = 0;
+    let totalSrcCnt = 0;
+
+    const agencyList = Object.keys(agenciesObj).map(agName => {
+      const item = agenciesObj[agName];
+      totalSrcBudget += item.budget;
+      totalSrcAlloc += item.alloc;
+      totalSrcPaid += item.paid;
+      totalSrcCnt += item.cnt;
+      const pct = item.alloc > 0 ? Math.round((item.paid / item.alloc) * 10000) / 100 : 0;
+      return { name: agName, cnt: item.cnt, budget: item.budget, alloc: item.alloc, paid: item.paid, pct: pct };
+    });
+
+    agencyList.sort((a, b) => b.pct - a.pct);
+
+    const totalSrcPct = totalSrcAlloc > 0 ? Math.round((totalSrcPaid / totalSrcAlloc) * 10000) / 100 : 0;
+
+    let agencyRowsHtml = '';
+    agencyList.forEach((ag, idx) => {
+      let pColor = 'bg-danger';
+      if (ag.pct >= 75) pColor = 'bg-success';
+      else if (ag.pct >= 50) pColor = 'bg-info';
+      else if (ag.pct >= 30) pColor = 'bg-warning';
+
+      agencyRowsHtml += `
+        <tr>
+          <td class="text-center text-muted fw-bold">${idx + 1}</td>
+          <td><span class="badge-agency">${ag.name}</span></td>
+          <td class="text-center fw-semibold">${ag.cnt.toLocaleString()} รายการ</td>
+          <td class="text-end fw-semibold text-secondary">${ag.budget.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</td>
+          <td class="text-end fw-semibold">${ag.alloc.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</td>
+          <td class="text-end fw-semibold">${ag.paid.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</td>
+          <td style="width: 220px;">
+            <div class="d-flex align-items-center">
+              <span class="me-2 fw-bold text-primary" style="min-width: 50px; text-align: right; font-size: 0.95rem;">${ag.pct}%</span>
+              <div class="progress progress-thin flex-grow-1">
+                <div class="progress-bar ${pColor}" style="width: ${Math.min(ag.pct, 100)}%;"></div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    const sourceCardHtml = `
+      <div class="card card-custom mb-4 overflow-hidden">
+        <div class="source-header d-flex justify-content-between align-items-center flex-wrap gap-2" style="background-color: ${themeColor};">
+          <div>
+            <span>📌 ${srcName}</span>
+            <span class="badge bg-white text-dark ms-2">${totalSrcCnt.toLocaleString()} รายการ</span>
+          </div>
+          <div class="fs-6 fw-normal">
+            งบปีปัจจุบัน: <b>${totalSrcBudget.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</b> ลบ. | 
+            จัดสรร: <b>${totalSrcAlloc.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</b> ลบ. | 
+            เบิกจ่าย: <b>${totalSrcPaid.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</b> ลบ. 
+            (<span class="fw-bold">${totalSrcPct}%</span>)
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle m-0">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 50px;" class="text-center">#</th>
+                  <th>หน่วยงาน</th>
+                  <th class="text-center">จำนวนรายการ</th>
+                  <th class="text-end">งบประมาณปีปัจจุบัน (ลบ.)</th>
+                  <th class="text-end">งบจัดสรร (ลบ.)</th>
+                  <th class="text-end">ผลรวมเบิกจ่าย (ลบ.)</th>
+                  <th class="text-center text-primary fw-bold">ความก้าวหน้า (% เบิกจ่าย) ⬇</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${agencyRowsHtml}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.insertAdjacentHTML('beforeend', sourceCardHtml);
+  });
+}
+
+// ========================================================
+// 2. ฟังก์ชันวาดกราฟเบิกจ่ายภาพรวม
+// ========================================================
+function renderDisbursementCharts(sdData) {
+  const ctx1 = document.getElementById('disburseDonutChart').getContext('2d');
+  if (disburseDonutInstance) disburseDonutInstance.destroy();
+  const totalAlloc = sdData.reduce((sum, item) => sum + (Number(item.alloc) || 0), 0);
+
+  disburseDonutInstance = new Chart(ctx1, {
+    type: 'doughnut',
+    data: {
+      labels: sdData.map(i => {
+        const sharePct = totalAlloc > 0 ? ((Number(i.alloc) || 0) / totalAlloc * 100) : 0;
+        return `${i.label} (${sharePct.toFixed(2)}%)`;
+      }),
+      datasets: [{
+        data: sdData.map(i => i.alloc),
+        backgroundColor: sdData.map(i => getBudgetColor(i.label, i.color))
+      }]
+    },
+    options: {
+      devicePixelRatio: 3,
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '58%',
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const val = Number(context.raw) || 0;
+              const pct = totalAlloc > 0 ? (val / totalAlloc * 100).toFixed(2) : '0.00';
+              const rawLabel = sdData[context.dataIndex] ? sdData[context.dataIndex].label : context.label;
+              return `${rawLabel}: ${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ลบ. (${pct}%)`;
+            }
+          }
+        }
+      }
+    },
+    plugins: [{
+      id: 'donutAllocPercentLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || !meta.data || totalAlloc <= 0) return;
+
+        ctx.save();
+        if (chartArea) {
+          const cx = (chartArea.left + chartArea.right) / 2;
+          const cy = (chartArea.top + chartArea.bottom) / 2;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = "600 11px 'Sarabun', sans-serif";
+          ctx.fillStyle = '#64748b';
+          ctx.fillText('รวมจัดสรร', cx, cy - 14);
+          ctx.font = "700 13px 'Sarabun', sans-serif";
+          ctx.fillStyle = '#0d47a1';
+          ctx.fillText(totalAlloc.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), cx, cy + 2);
+          ctx.font = "600 10px 'Sarabun', sans-serif";
+          ctx.fillStyle = '#64748b';
+          ctx.fillText('ล้านบาท (100%)', cx, cy + 17);
+        }
+
+        ctx.font = "700 12px 'Sarabun', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        meta.data.forEach((arc, index) => {
+          if (!chart.getDataVisibility(index)) return;
+          const val = Number(sdData[index]?.alloc) || 0;
+          const pct = (val / totalAlloc) * 100;
+          if (pct < 2.5) return;
+          const pos = arc.tooltipPosition();
+          const text = pct.toFixed(1) + '%';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+          ctx.strokeText(text, pos.x, pos.y);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(text, pos.x, pos.y);
+        });
+        ctx.restore();
+      }
+    }]
+  });
+
+  const ctx2 = document.getElementById('disburseBarChart').getContext('2d');
+  if (disburseBarInstance) disburseBarInstance.destroy();
+  disburseBarInstance = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: sdData.map(i => i.label),
+      datasets: [{
+        label: '% เบิกจ่าย',
+        data: sdData.map(i => i.pct),
+        backgroundColor: sdData.map(i => getBudgetColor(i.label, i.color)),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      devicePixelRatio: 3,
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, max: 100 } },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+// ========================================================
+// 2.5 ฟังก์ชันวาดแผนภูมิวงกลม สรุปตามกิจกรรมใต้ผลผลิต (คอลัมน์ BS)
+// ========================================================
+function escapeHtmlStr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildActivityColorMap(projects) {
+  const totals = {};
+  (projects || []).forEach(p => {
+    if (isProjectCancelled(p)) return;
+    const act = String(p[6] || '').trim() || 'ไม่ระบุ';
+    totals[act] = (totals[act] || 0) + (Number(p[3]) || 0);
+  });
+  const sortedActs = Object.keys(totals).sort((a, b) => totals[b] - totals[a] || a.localeCompare(b, 'th'));
+  activityColorMap = {};
+  sortedActs.forEach((act, idx) => {
+    activityColorMap[act] = ACTIVITY_PALETTE[idx % ACTIVITY_PALETTE.length];
+  });
+}
+
+function getActivityColor(act, fallbackIdx) {
+  if (activityColorMap[act]) return activityColorMap[act];
+  return ACTIVITY_PALETTE[(fallbackIdx || 0) % ACTIVITY_PALETTE.length];
+}
+
+function populateActivitySourceFilter(projects) {
+  const sel = document.getElementById('activitySourceFilter');
+  if (!sel) return;
+  const prevVal = sel.value || 'all';
+
+  const activeProjects = (projects || []).filter(p => !isProjectCancelled(p));
+  const srcCounts = {};
+  activeProjects.forEach(p => {
+    const src = p[1] || 'อื่นๆ';
+    srcCounts[src] = (srcCounts[src] || 0) + 1;
+  });
+
+  const sortedSources = Object.keys(srcCounts).sort((a, b) => getSrcSortOrder(a) - getSrcSortOrder(b));
+  sel.innerHTML = `<option value="all">ทั้งหมด (ทุกแหล่งงบ — ${activeProjects.length.toLocaleString()} รายการ)</option>`;
+  sortedSources.forEach(src => {
+    const opt = document.createElement('option');
+    opt.value = src;
+    opt.textContent = `${src} (${srcCounts[src].toLocaleString()} รายการ)`;
+    sel.appendChild(opt);
+  });
+
+  if (prevVal !== 'all' && sortedSources.includes(prevVal)) {
+    sel.value = prevVal;
+  } else {
+    sel.value = 'all';
+  }
+}
+
+function createPiePercentPlugin(values, totalVal) {
+  return {
+    id: 'activityPiePercentLabels',
+    afterDatasetsDraw(chart) {
+      if (!totalVal || totalVal <= 0) return;
+      const { ctx } = chart;
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || !meta.data) return;
+
+      ctx.save();
+      ctx.font = "700 12px 'Sarabun', sans-serif";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      meta.data.forEach((arc, index) => {
+        if (!chart.getDataVisibility(index)) return;
+        const val = Number(values[index]) || 0;
+        const pct = (val / totalVal) * 100;
+        if (pct < 3.0) return;
+
+        const midAngle = (arc.startAngle + arc.endAngle) / 2;
+        const radius = arc.outerRadius * 0.65;
+        const x = arc.x + Math.cos(midAngle) * radius;
+        const y = arc.y + Math.sin(midAngle) * radius;
+        const text = pct.toFixed(1) + '%';
+
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
+        ctx.strokeText(text, x, y);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(text, x, y);
+      });
+      ctx.restore();
+    }
+  };
+}
+
+function buildActivityLegendHtml(items, field, totalVal, badgeBg, badgeColor) {
+  if (!items || items.length === 0) {
+    return '<div class="text-center text-muted small py-2">ไม่พบข้อมูลกิจกรรมใต้ผลผลิต</div>';
+  }
+  return items.map((item, idx) => {
+    const val = Number(item[field]) || 0;
+    const pct = totalVal > 0 ? (val / totalVal * 100) : 0;
+    const color = getActivityColor(item.name, idx);
+    return `
+      <div class="activity-legend-item" title="${escapeHtmlStr(item.name)}">
+        <div class="activity-legend-left">
+          <span class="activity-color-dot" style="background-color: ${color};"></span>
+          <span class="activity-legend-name">${escapeHtmlStr(item.name)}</span>
+          <span class="text-muted" style="font-size: 0.75rem;">(${item.cnt.toLocaleString()})</span>
+        </div>
+        <div class="activity-legend-right">
+          <span class="fw-bold text-dark">${val.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} ลบ.</span>
+          <span class="activity-pct-badge" style="background-color: ${badgeBg}; color: ${badgeColor};">${pct.toFixed(2)}%</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getActivityAggregatedData(selectedSource) {
+  const activeProjects = (rawAllProjects || []).filter(p => !isProjectCancelled(p));
+  const filtered = (selectedSource && selectedSource !== 'all')
+    ? activeProjects.filter(p => (p[1] || 'อื่นๆ') === selectedSource)
+    : activeProjects;
+
+  const actMap = {};
+  let totalBudget = 0, totalAlloc = 0, totalPaid = 0;
+
+  filtered.forEach(p => {
+    const act = String(p[6] || '').trim() || 'ไม่ระบุ';
+    const alloc = Number(p[3]) || 0;
+    const paid = Number(p[4]) || 0;
+    const budget = Number(p[8]) || 0;
+
+    if (!actMap[act]) actMap[act] = { name: act, cnt: 0, budget: 0, alloc: 0, paid: 0 };
+    actMap[act].cnt += 1;
+    actMap[act].budget += budget;
+    actMap[act].alloc += alloc;
+    actMap[act].paid += paid;
+
+    totalBudget += budget;
+    totalAlloc += alloc;
+    totalPaid += paid;
+  });
+
+  const items = Object.values(actMap).sort((a, b) => b.alloc - a.alloc || b.paid - a.paid || a.name.localeCompare(b.name, 'th'));
+  return { items, count: filtered.length, totalBudget, totalAlloc, totalPaid };
+}
+
+function renderActivityPieCharts() {
+  const sel = document.getElementById('activitySourceFilter');
+  const selectedSource = sel ? sel.value : 'all';
+  const sourceTitle = selectedSource === 'all' ? 'ทุกแหล่งงบประมาณ' : selectedSource;
+
+  const agg = getActivityAggregatedData(selectedSource);
+  const { items, count, totalBudget, totalAlloc, totalPaid } = agg;
+  const overallPaidPct = totalAlloc > 0 ? (totalPaid / totalAlloc * 100) : 0;
+
+  const subEl = document.getElementById('activitySummarySubtitle');
+  if (subEl) {
+    subEl.innerHTML = `แหล่งงบ: <b>${escapeHtmlStr(sourceTitle)}</b> | จำนวน <b>${count.toLocaleString()}</b> รายการ (${items.length} กิจกรรม) | งบปีปัจจุบัน: <b>${totalBudget.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</b> ลบ. | จัดสรร: <b>${totalAlloc.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</b> ลบ. | เบิกจ่าย: <b>${totalPaid.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</b> ลบ. (<b>${overallPaidPct.toFixed(2)}%</b>)`;
+  }
+
+  const allocTotalLabel = document.getElementById('activityAllocTotalLabel');
+  if (allocTotalLabel) {
+    allocTotalLabel.innerHTML = `รวมงบจัดสรร: <b class="text-primary">${totalAlloc.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</b> ล้านบาท (100%)`;
+  }
+  const paidTotalLabel = document.getElementById('activityPaidTotalLabel');
+  if (paidTotalLabel) {
+    paidTotalLabel.innerHTML = `รวมผลเบิกจ่าย: <b class="text-success">${totalPaid.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</b> ล้านบาท (<b>${overallPaidPct.toFixed(2)}%</b> ของงบจัดสรร)`;
+  }
+
+  const labels = items.map(i => i.name);
+  const colors = items.map((i, idx) => getActivityColor(i.name, idx));
+  const allocValues = items.map(i => i.alloc);
+  const paidValues = items.map(i => i.paid);
+
+  // วงกลมที่ 1: สัดส่วนงบประมาณจัดสรร (ล้านบาท)
+  const allocWrap = document.getElementById('activityAllocChartWrap');
+  const allocEmpty = document.getElementById('activityAllocEmpty');
+  if (activityAllocPieInstance) { activityAllocPieInstance.destroy(); activityAllocPieInstance = null; }
+
+  if (totalAlloc > 0) {
+    if (allocWrap) allocWrap.classList.remove('d-none');
+    if (allocEmpty) allocEmpty.classList.add('d-none');
+    const ctxAlloc = document.getElementById('activityAllocPieChart').getContext('2d');
+    activityAllocPieInstance = new Chart(ctxAlloc, {
+      type: 'pie',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: allocValues,
+          backgroundColor: colors,
+          borderColor: '#ffffff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        devicePixelRatio: 3,
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const val = Number(context.raw) || 0;
+                const pct = totalAlloc > 0 ? (val / totalAlloc * 100).toFixed(2) : '0.00';
+                return ` ${context.label}: ${val.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} ลบ. (${pct}%)`;
+              }
+            }
+          }
+        }
+      },
+      plugins: [createPiePercentPlugin(allocValues, totalAlloc)]
+    });
+  } else {
+    if (allocWrap) allocWrap.classList.add('d-none');
+    if (allocEmpty) allocEmpty.classList.remove('d-none');
+  }
+
+  const allocLegend = document.getElementById('activityAllocLegend');
+  if (allocLegend) {
+    allocLegend.innerHTML = buildActivityLegendHtml(items, 'alloc', totalAlloc, '#e3f2fd', '#0d47a1');
+  }
+
+  // วงกลมที่ 2: สัดส่วนผลเบิกจ่าย (ล้านบาท)
+  const paidWrap = document.getElementById('activityPaidChartWrap');
+  const paidEmpty = document.getElementById('activityPaidEmpty');
+  if (activityPaidPieInstance) { activityPaidPieInstance.destroy(); activityPaidPieInstance = null; }
+
+  if (totalPaid > 0) {
+    if (paidWrap) paidWrap.classList.remove('d-none');
+    if (paidEmpty) paidEmpty.classList.add('d-none');
+    const ctxPaid = document.getElementById('activityPaidPieChart').getContext('2d');
+    activityPaidPieInstance = new Chart(ctxPaid, {
+      type: 'pie',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: paidValues,
+          backgroundColor: colors,
+          borderColor: '#ffffff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        devicePixelRatio: 3,
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const val = Number(context.raw) || 0;
+                const pct = totalPaid > 0 ? (val / totalPaid * 100).toFixed(2) : '0.00';
+                return ` ${context.label}: ${val.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} ลบ. (${pct}%)`;
+              }
+            }
+          }
+        }
+      },
+      plugins: [createPiePercentPlugin(paidValues, totalPaid)]
+    });
+  } else {
+    if (paidWrap) paidWrap.classList.add('d-none');
+    if (paidEmpty) paidEmpty.classList.remove('d-none');
+  }
+
+  const paidLegend = document.getElementById('activityPaidLegend');
+  if (paidLegend) {
+    paidLegend.innerHTML = buildActivityLegendHtml(items, 'paid', totalPaid, '#e8f5e9', '#1b5e20');
+  }
+}
+
+// ========================================================
+// 3. ฟังก์ชันกราฟ & สรุปผลการดำเนินงาน (ขั้นตอน)
+// ========================================================
+function renderStatusSection(statusSummary) {
+  if (!statusSummary) return;
+
+  const sources = Object.keys(statusSummary).sort((a, b) => getSrcSortOrder(a) - getSrcSortOrder(b));
+  let totalFinished = 0, totalInConstruction = 0, totalInProcurement = 0, totalCancelled = 0;
+
+  sources.forEach(src => {
+    const s = statusSummary[src];
+    totalFinished += (s['แล้วเสร็จ'] || 0);
+    totalInConstruction += (s['อยู่ระหว่างดำเนินการก่อสร้าง/จัดซื้อ'] || 0);
+    totalInProcurement += (s['ระหว่างจัดซื้อ/จัดจ้าง'] || 0);
+    totalCancelled += (s['ยกเลิก'] || 0);
+  });
+
+  // Pie Chart
+  const ctxPie = document.getElementById('statusPieChart').getContext('2d');
+  if (statusPieInstance) statusPieInstance.destroy();
+  statusPieInstance = new Chart(ctxPie, {
+    type: 'pie',
+    data: {
+      labels: ['แล้วเสร็จ', 'อยู่ระหว่างดำเนินการก่อสร้าง/จัดซื้อ', 'ระหว่างจัดซื้อ/จัดจ้าง', 'ยกเลิก'],
+      datasets: [{
+        data: [totalFinished, totalInConstruction, totalInProcurement, totalCancelled],
+        backgroundColor: [STATUS_COLORS['แล้วเสร็จ'], STATUS_COLORS['อยู่ระหว่างดำเนินการก่อสร้าง/จัดซื้อ'], STATUS_COLORS['ระหว่างจัดซื้อ/จัดจ้าง'], STATUS_COLORS['ยกเลิก']]
+      }]
+    },
+    options: { devicePixelRatio: 3, responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Stacked Bar Chart
+  const ctxBar = document.getElementById('statusBarChart').getContext('2d');
+  if (statusBarInstance) statusBarInstance.destroy();
+  statusBarInstance = new Chart(ctxBar, {
+    type: 'bar',
+    data: {
+      labels: sources,
+      datasets: [
+        { label: 'แล้วเสร็จ', data: sources.map(s => statusSummary[s]['แล้วเสร็จ'] || 0), backgroundColor: STATUS_COLORS['แล้วเสร็จ'] },
+        { label: 'อยู่ระหว่างก่อสร้าง/จัดซื้อ', data: sources.map(s => statusSummary[s]['อยู่ระหว่างดำเนินการก่อสร้าง/จัดซื้อ'] || 0), backgroundColor: STATUS_COLORS['อยู่ระหว่างดำเนินการก่อสร้าง/จัดซื้อ'] },
+        { label: 'ระหว่างจัดซื้อ/จัดจ้าง', data: sources.map(s => statusSummary[s]['ระหว่างจัดซื้อ/จัดจ้าง'] || 0), backgroundColor: STATUS_COLORS['ระหว่างจัดซื้อ/จัดจ้าง'] },
+        { label: 'ยกเลิก', data: sources.map(s => statusSummary[s]['ยกเลิก'] || 0), backgroundColor: STATUS_COLORS['ยกเลิก'] }
+      ]
+    },
+    options: {
+      devicePixelRatio: 3,
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+
+  // ตารางสรุปขั้นตอน
+  const tbody = document.getElementById('statusTableBody');
+  tbody.innerHTML = '';
+  let grandTotalAll = 0;
+  sources.forEach(src => {
+    const s = statusSummary[src];
+    const total = (s['totalCount'] || 0);
+    grandTotalAll += total;
+
+    const row = `
+      <tr>
+        <td class="text-start fw-bold">${src}</td>
+        <td class="fw-semibold text-success">${(s['แล้วเสร็จ'] || 0).toLocaleString()}</td>
+        <td class="fw-semibold text-info">${(s['อยู่ระหว่างดำเนินการก่อสร้าง/จัดซื้อ'] || 0).toLocaleString()}</td>
+        <td class="fw-semibold text-warning">${(s['ระหว่างจัดซื้อ/จัดจ้าง'] || 0).toLocaleString()}</td>
+        <td class="fw-semibold text-danger">${(s['ยกเลิก'] || 0).toLocaleString()}</td>
+        <td class="fw-bold bg-light">${total.toLocaleString()} รายการ</td>
+      </tr>
+    `;
+    tbody.insertAdjacentHTML('beforeend', row);
+  });
+
+  if (sources.length > 0) {
+    const totalRow = `
+      <tr class="table-secondary fw-bold">
+        <td class="text-start">รวมทั้งหมด</td>
+        <td class="text-success">${totalFinished.toLocaleString()}</td>
+        <td class="text-info">${totalInConstruction.toLocaleString()}</td>
+        <td class="text-warning">${totalInProcurement.toLocaleString()}</td>
+        <td class="text-danger">${totalCancelled.toLocaleString()}</td>
+        <td>${grandTotalAll.toLocaleString()} รายการ</td>
+      </tr>
+    `;
+    tbody.insertAdjacentHTML('beforeend', totalRow);
+  }
+}
+
+// ฟังก์ชันค้นหา
+function filterDisbursementData() {
+  const kw = document.getElementById('searchKeyword').value.trim().toLowerCase();
+  const filtered = rawAllProjects.filter(p => p[0].toLowerCase().includes(kw) || p[1].toLowerCase().includes(kw));
+  
+  renderGroupedDisbursement(filtered);
+  
+  const updatedStatusSummary = calculateStatusSummary(filtered, kw === '');
+  renderStatusSection(updatedStatusSummary);
+}
+
+// 💡 ฟังก์ชัน Auto-Retry ดึงข้อมูลซ้ำอัตโนมัติ 3 รอบ พร้อมป้องกัน Browser Cache
+async function fetchWithRetry(url, retries = 3, delay = 1500) {
+  const bustUrl = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cb=' + Date.now();
+  for (let i = 0; i < retries; i++) {
+    try {
+      const response = await fetch(bustUrl, {
+        method: 'GET',
+        redirect: 'follow',
+        cache: 'no-store'
+      });
+      if (response.ok) return await response.json();
+    } catch (err) {
+      if (i === retries - 1) throw err;
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+}
+  
+// ดึงข้อมูลจาก API
+async function loadData() {
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyMaCtK01tGDYP-jrq9cgUU8x071ye09-NN2YqwmQrAKIl2H_5JaoOZ1zI3s-yuo6vK/exec';
+  const loadingOverlay = document.getElementById('loadingOverlay');
+
+  try {
+    // ดึงข้อมูลผ่านระบบ Auto-Retry (No-Cache)
+    const data = await fetchWithRetry(WEB_APP_URL);
+
+    if (data) {
+      apiStatusSummaryCache = data.STATUS_SUMMARY || null;
+
+      if (data.SD && Array.isArray(data.SD)) {
+        sdOrderList = data.SD.map(s => s.label);
+        data.SD.forEach(s => { if (s.label && s.color) sdColorMap[s.label] = s.color; });
+      }
+      const fy = detectFiscalYear(data);
+      const fyText = fy ? `ปีงบประมาณ พ.ศ. ${fy} | ` : '';
+      if (data.updated) document.getElementById('updateText').innerText = fyText + 'ข้อมูล ณ วันที่: ' + data.updated;
+
+      if (data.ALL) {
+        rawAllProjects = data.ALL;
+        const activeCount = rawAllProjects.filter(p => !isProjectCancelled(p)).length;
+        const cancelFromAll = rawAllProjects.filter(p => isProjectCancelled(p)).length;
+        const cancelCount = Math.max(Number(data.cancelled) || 0, cancelFromAll);
+
+        document.getElementById('totalCount').innerText = activeCount.toLocaleString();
+        const cancelEl = document.getElementById('cancelledCount');
+        if (cancelEl) cancelEl.innerText = cancelCount.toLocaleString();
+
+        buildActivityColorMap(rawAllProjects);
+        populateActivitySourceFilter(rawAllProjects);
+        renderActivityPieCharts();
+
+        renderGroupedDisbursement(rawAllProjects);
+
+        const calculatedSummary = calculateStatusSummary(rawAllProjects, true);
+        renderStatusSection(calculatedSummary);
+      } else if (data.total !== undefined) {
+        document.getElementById('totalCount').innerText = data.total.toLocaleString();
+      }
+
+      if (data.SD) renderDisbursementCharts(data.SD);
+
+      // ซ่อน Loading Overlay เมื่อประมวลผลเสร็จสิ้น
+      if (loadingOverlay) loadingOverlay.classList.add('hidden');
+    }
+  } catch (err) {
+    console.error('Error:', err);
+    if (loadingOverlay) {
+      loadingOverlay.innerHTML = `
+        <div style="color: #d32f2f; font-weight: bold; font-size: 16px; text-align: center; padding: 20px;">
+          ❌ ไม่สามารถเชื่อมต่อระบบได้ชั่วคราว<br>
+          <small style="color: #666; font-weight: normal; margin-top: 8px; display: block;">กรุณากดรีเฟรชหน้าจอใหม่อีกครั้ง</small>
+        </div>`;
+    }
+  }
+}
+
+
+// ========================================================
+// 📸 ฟังก์ชันสร้างและดาวน์โหลดภาพ Infographic หน้าภาพรวม (คมชัดสูง + วงกลมไม่เบี้ยว + มีข้อมูลรายโครงการครบ)
+// ========================================================
+function triggerCanvasDownload(canvas, filename) {
+  const dataUrl = canvas.toDataURL('image/png', 1.0);
+  try {
+    const doc = (window.parent && window.parent.document) ? window.parent.document : document;
+    const a = doc.createElement('a');
+    a.href = dataUrl;
+    a.download = filename;
+    doc.body.appendChild(a);
+    a.click();
+    doc.body.removeChild(a);
+  } catch (e) {
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+}
+
+// ดึงรูปจาก Canvas โดยคำนวณ width และ height ตามสัดส่วนจริงของ Canvas เป๊ะๆ 100% เพื่อไม่ให้วงกลมเบี้ยวใน html2canvas
+function getCrispChartImgHtml(canvasId, targetHeight, maxWidth) {
+  const c = document.getElementById(canvasId);
+  if (!c || !c.width || !c.height) return '';
+  const dataUrl = c.toDataURL('image/png', 1.0);
+  const ratio = c.width / c.height;
+  let h = targetHeight;
+  let w = Math.round(h * ratio);
+  if (maxWidth && w > maxWidth) {
+    w = maxWidth;
+    h = Math.round(w / ratio);
+  }
+  return `<img src="${dataUrl}" width="${w}" height="${h}" style="width:${w}px !important; height:${h}px !important; max-width:none !important; display:block; margin:0 auto;" />`;
+}
+
+async function downloadOverviewInfographic(btn) {
+  const originalText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '⏳ กำลังสร้างภาพความละเอียดสูง...';
+  }
+
+  try {
+    const activeProjects = (rawAllProjects || []).filter(p => !isProjectCancelled(p));
+    const cancelFromAll = (rawAllProjects || []).filter(p => isProjectCancelled(p)).length;
+    const cancelCount = parseInt((document.getElementById('cancelledCount')?.innerText || '0').replace(/,/g, ''), 10) || cancelFromAll;
+
+    // จัดกลุ่มข้อมูลรายโครงการ/หน่วยงาน แยกตามแหล่งงบประมาณ (ไม่รวมรายการที่ยกเลิก)
+    const sourceGroup = {};
+    activeProjects.forEach(p => {
+      const agency = p[0] || 'ไม่ระบุหน่วยงาน';
+      const src = p[1] || 'อื่นๆ';
+      const alloc = Number(p[3]) || 0;
+      const paid = Number(p[4]) || 0;
+      const budget = Number(p[8]) || 0;
+      if (!sourceGroup[src]) sourceGroup[src] = {};
+      if (!sourceGroup[src][agency]) {
+        sourceGroup[src][agency] = { cnt: 0, budget: 0, alloc: 0, paid: 0 };
+      }
+      sourceGroup[src][agency].cnt += 1;
+      sourceGroup[src][agency].budget += budget;
+      sourceGroup[src][agency].alloc += alloc;
+      sourceGroup[src][agency].paid += paid;
+    });
+
+    const sortedSrcs = Object.keys(sourceGroup).sort((a, b) => getSrcSortOrder(a) - getSrcSortOrder(b));
+    let grandBudget = 0, grandAlloc = 0, grandPaid = 0, grandActiveCnt = 0;
+
+    // สร้าง HTML การ์ดตารางรายโครงการ/หน่วยงานของแต่ละแหล่งงบประมาณ
+    const sourceCardsList = [];
+    sortedSrcs.forEach(srcName => {
+      const agenciesObj = sourceGroup[srcName];
+      const themeColor = getBudgetColor(srcName);
+      let totalSrcBudget = 0, totalSrcAlloc = 0, totalSrcPaid = 0, totalSrcCnt = 0;
+
+      const agencyList = Object.keys(agenciesObj).map(agName => {
+        const item = agenciesObj[agName];
+        totalSrcBudget += item.budget;
+        totalSrcAlloc += item.alloc;
+        totalSrcPaid += item.paid;
+        totalSrcCnt += item.cnt;
+        const pct = item.alloc > 0 ? Math.round((item.paid / item.alloc) * 10000) / 100 : 0;
+        return { name: agName, cnt: item.cnt, budget: item.budget, alloc: item.alloc, paid: item.paid, pct: pct };
+      });
+
+      agencyList.sort((a, b) => b.pct - a.pct);
+      const totalSrcPct = totalSrcAlloc > 0 ? Math.round((totalSrcPaid / totalSrcAlloc) * 10000) / 100 : 0;
+
+      grandBudget += totalSrcBudget;
+      grandAlloc += totalSrcAlloc;
+      grandPaid += totalSrcPaid;
+      grandActiveCnt += totalSrcCnt;
+
+      let rowsHtml = '';
+      agencyList.forEach((ag, idx) => {
+        let barColor = '#d32f2f';
+        if (ag.pct >= 75) barColor = '#2e7d32';
+        else if (ag.pct >= 50) barColor = '#0288d1';
+        else if (ag.pct >= 30) barColor = '#ed6c02';
+
+        rowsHtml += `
+          <tr style="border-bottom: 1px solid #e2e8f0; background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+            <td style="padding: 7px 6px; text-align: center; color: #64748b; font-weight: 700; font-size: 13px;">${idx + 1}</td>
+            <td style="padding: 7px 8px; text-align: left;">
+              <span style="background-color: #e8eaf6; color: #1a237e; font-weight: 700; font-size: 13.5px; padding: 3px 8px; border-radius: 6px; display: inline-block;">${ag.name}</span>
+            </td>
+            <td style="padding: 7px 6px; text-align: center; font-weight: 700; color: #1e293b; font-size: 13.5px;">${ag.cnt.toLocaleString()}</td>
+            <td style="padding: 7px 8px; text-align: right; font-weight: 700; color: #475569; font-size: 13.5px;">${ag.budget.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</td>
+            <td style="padding: 7px 8px; text-align: right; font-weight: 700; color: #0f172a; font-size: 13.5px;">${ag.alloc.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</td>
+            <td style="padding: 7px 8px; text-align: right; font-weight: 700; color: #15803d; font-size: 13.5px;">${ag.paid.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</td>
+            <td style="padding: 7px 8px; width: 150px;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="min-width: 46px; text-align: right; font-weight: 800; color: ${barColor}; font-size: 13.5px;">${ag.pct}%</span>
+                <div style="flex: 1; height: 9px; background-color: #e2e8f0; border-radius: 5px; overflow: hidden;">
+                  <div style="width: ${Math.min(ag.pct, 100)}%; height: 100%; background-color: ${barColor}; border-radius: 5px;"></div>
+                </div>
+              </div>
+            </td>
+          </tr>`;
+      });
+
+      const cardHtml = `
+        <div style="background-color: #ffffff; border-radius: 12px; overflow: hidden; border: 1.5px solid #cbd5e1; margin-bottom: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.05);">
+          <div style="background-color: ${themeColor}; color: #ffffff; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 16px; font-weight: 800;">📌 ${srcName}</span>
+              <span style="background-color: #ffffff; color: #0f172a; font-weight: 800; font-size: 13px; padding: 2px 9px; border-radius: 12px;">${totalSrcCnt.toLocaleString()} รายการ</span>
+            </div>
+            <div style="font-size: 13.5px; font-weight: 600;">
+              งบปีปัจจุบัน: <b style="color: #e0f2fe;">${totalSrcBudget.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</b> |
+              จัดสรร: <b style="color: #ffd54f;">${totalSrcAlloc.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</b> |
+              เบิกจ่าย: <b style="color: #a7f3d0;">${totalSrcPaid.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</b> ลบ.
+              (<b style="color: #ffffff; font-size: 14.5px;">${totalSrcPct}%</b>)
+            </div>
+          </div>
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1; color: #334155; font-size: 13px; font-weight: 800;">
+                <th style="padding: 8px 6px; text-align: center; width: 38px;">#</th>
+                <th style="padding: 8px 8px; text-align: left;">โครงการ / หน่วยงาน</th>
+                <th style="padding: 8px 6px; text-align: center;">รายการ</th>
+                <th style="padding: 8px 8px; text-align: right;">งบปีปัจจุบัน (ลบ.)</th>
+                <th style="padding: 8px 8px; text-align: right;">งบจัดสรร (ลบ.)</th>
+                <th style="padding: 8px 8px; text-align: right;">เบิกจ่าย (ลบ.)</th>
+                <th style="padding: 8px 8px; text-align: center; color: #0d47a1;">% เบิกจ่าย ⬇</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>`;
+
+      sourceCardsList.push({ html: cardHtml, count: agencyList.length });
+    });
+
+    // จัดวางตารางแหล่งงบประมาณเป็น 2 คอลัมน์สมดุลกัน เพื่อให้ภาพไม่ยาวเกินไปและตัวหนังสือใหญ่คมชัดเวลาส่ง LINE
+    let leftColHtml = '', rightColHtml = '';
+    let leftWeight = 0, rightWeight = 0;
+    sourceCardsList.forEach((card, i) => {
+      if (i === 0 || leftWeight <= rightWeight) {
+        leftColHtml += card.html;
+        leftWeight += card.count + 3;
+      } else {
+        rightColHtml += card.html;
+        rightWeight += card.count + 3;
+      }
+    });
+
+    const grandPct = grandAlloc > 0 ? (grandPaid / grandAlloc * 100) : 0;
+    const grandRemain = Math.max(0, grandAlloc - grandPaid);
+    const updateText = document.getElementById('updateText')?.innerText || '';
+    const statusTableHtml = document.getElementById('statusTableBody')?.innerHTML || '';
+
+    // ดึงรูปกราฟด้วยสัดส่วนจริง 100% (ป้องกันวงกลมเบี้ยว)
+    const donutImgTag = getCrispChartImgHtml('disburseDonutChart', 250, 520);
+    const barImgTag   = getCrispChartImgHtml('disburseBarChart', 250, 760);
+    const actAllocImgTag = getCrispChartImgHtml('activityAllocPieChart', 240, 560);
+    const actPaidImgTag  = getCrispChartImgHtml('activityPaidPieChart', 240, 560);
+    const actSelVal = document.getElementById('activitySourceFilter')?.value || 'all';
+    const actSrcLabel = actSelVal === 'all' ? 'ทุกแหล่งงบประมาณ' : actSelVal;
+    const actAllocLegendHtml = document.getElementById('activityAllocLegend')?.innerHTML || '';
+    const actPaidLegendHtml  = document.getElementById('activityPaidLegend')?.innerHTML || '';
+    const pieImgTag   = getCrispChartImgHtml('statusPieChart', 240, 520);
+    const sBarImgTag  = getCrispChartImgHtml('statusBarChart', 240, 760);
+
+    const board = document.createElement('div');
+    board.style.cssText = `
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 1480px;
+      font-family: 'Sarabun', sans-serif;
+      background-color: #062147;
+      background-image: linear-gradient(160deg, #041633 0%, #0a356c 35%, #0c5294 70%, #05234d 100%);
+      padding: 24px;
+      color: #1e293b;
+      z-index: -1;
+    `;
+
+    board.innerHTML = `
+      <div style="background-color: #eef6ff; background-image: linear-gradient(180deg, #e3f2fd 0%, #f4f9ff 50%, #e1f5fe 100%); border-radius: 20px; overflow: hidden; border: 3px solid #4fc3f7; box-shadow: 0 14px 40px rgba(0,0,0,0.45);">
+        
+        <!-- ส่วนหัวรายงาน ธีมกรมชลประทาน สชป.11 -->
+        <div style="background-color: #072a60; background-image: linear-gradient(135deg, #051d42 0%, #0d47a1 55%, #0288d1 100%); color: #ffffff; padding: 24px 32px; border-bottom: 5px solid #29b6f6;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="display: inline-block; background-color: #ffd54f; color: #051d42; font-weight: 800; font-size: 14px; padding: 4px 14px; border-radius: 20px; margin-bottom: 8px;">
+                💧 กรมชลประทาน (Royal Irrigation Department) • สำนักงานชลประทานที่ 11
+              </div>
+              <h2 style="margin: 0; font-size: 28px; font-weight: 800; color: #ffffff;">
+                🌊 รายงานผลการเบิกจ่ายงบประมาณและสถานะดำเนินงาน (ภาพรวม)
+              </h2>
+              <div style="margin-top: 6px; font-size: 16px; color: #e0f2fe; font-weight: 700;">
+                📅 ${updateText}
+              </div>
+            </div>
+            <div style="text-align: right; background-color: rgba(5, 29, 66, 0.55); padding: 12px 22px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.35);">
+              <div style="font-size: 13.5px; color: #bae6fd; font-weight: 700;">สรุปจำนวนรายการโครงการ</div>
+              <div style="font-size: 26px; font-weight: 800; color: #ffd54f; line-height: 1.25;">ใช้งานปกติ ${grandActiveCnt.toLocaleString()} รายการ</div>
+              <div style="font-size: 14.5px; color: #fca5a5; font-weight: 800; margin-top: 2px;">❌ ยกเลิก ${cancelCount.toLocaleString()} รายการ (ตัดออกจากตารางเบิกจ่ายแล้ว)</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding: 22px 26px;">
+          <!-- แถบ KPI 5 กล่อง -->
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 20px;">
+            <div style="background-color: #ffffff; border-radius: 14px; padding: 14px 16px; border-left: 7px solid #37474f; box-shadow: 0 3px 10px rgba(55,71,79,0.08);">
+              <div style="font-size: 13.5px; color: #475569; font-weight: 800;">📋 งบประมาณปีปัจจุบันรวม</div>
+              <div style="font-size: 24px; font-weight: 800; color: #37474f; margin-top: 3px;">${grandBudget.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</div>
+              <div style="font-size: 13px; color: #64748b; font-weight: 700;">ล้านบาท (${grandActiveCnt.toLocaleString()} รายการ)</div>
+            </div>
+            <div style="background-color: #ffffff; border-radius: 14px; padding: 14px 16px; border-left: 7px solid #0d47a1; box-shadow: 0 3px 10px rgba(13,71,161,0.08);">
+              <div style="font-size: 13.5px; color: #475569; font-weight: 800;">💰 งบประมาณจัดสรรรวม</div>
+              <div style="font-size: 24px; font-weight: 800; color: #0d47a1; margin-top: 3px;">${grandAlloc.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</div>
+              <div style="font-size: 13px; color: #64748b; font-weight: 700;">ล้านบาท</div>
+            </div>
+            <div style="background-color: #ffffff; border-radius: 14px; padding: 14px 16px; border-left: 7px solid #15803d; box-shadow: 0 3px 10px rgba(21,128,61,0.08);">
+              <div style="font-size: 13.5px; color: #475569; font-weight: 800;">✅ ผลการเบิกจ่ายสะสม</div>
+              <div style="font-size: 24px; font-weight: 800; color: #15803d; margin-top: 3px;">${grandPaid.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</div>
+              <div style="font-size: 13px; color: #64748b; font-weight: 700;">ล้านบาท</div>
+            </div>
+            <div style="background-color: #ffffff; border-radius: 14px; padding: 14px 16px; border-left: 7px solid #0288d1; box-shadow: 0 3px 10px rgba(2,136,209,0.08);">
+              <div style="font-size: 13.5px; color: #475569; font-weight: 800;">📈 ร้อยละการเบิกจ่ายรวม</div>
+              <div style="font-size: 24px; font-weight: 800; color: #0288d1; margin-top: 3px;">${grandPct.toFixed(2)}%</div>
+              <div style="height: 8px; background-color: #e2e8f0; border-radius: 4px; margin-top: 6px; overflow: hidden;">
+                <div style="width: ${Math.min(grandPct, 100)}%; height: 100%; background-color: #0288d1;"></div>
+              </div>
+            </div>
+            <div style="background-color: #ffffff; border-radius: 14px; padding: 14px 16px; border-left: 7px solid #e65100; box-shadow: 0 3px 10px rgba(230,81,0,0.08);">
+              <div style="font-size: 13.5px; color: #475569; font-weight: 800;">⏳ งบประมาณคงเหลือ</div>
+              <div style="font-size: 24px; font-weight: 800; color: #e65100; margin-top: 3px;">${grandRemain.toLocaleString('th-TH', {minimumFractionDigits: 3, maximumFractionDigits: 3})}</div>
+              <div style="font-size: 13px; color: #64748b; font-weight: 700;">ล้านบาท (${(100 - grandPct).toFixed(2)}%)</div>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 1: กราฟโดนัท + กราฟแท่ง + สรุปกิจกรรมใต้ผลผลิต + ข้อมูลรายโครงการชลประทาน/หน่วยงาน -->
+          <div style="background-color: #ffffff; border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; border: 1.5px solid #bfdbfe; box-shadow: 0 4px 14px rgba(13,71,161,0.06);">
+            <div style="border-left: 6px solid #0d47a1; padding-left: 12px; font-size: 20px; font-weight: 800; color: #0d47a1; margin-bottom: 14px;">
+              💰 1. ผลการเบิกจ่ายงบประมาณ จำแนกตามแหล่งงบประมาณและรายโครงการ/หน่วยงาน (เรียงตาม % เบิกจ่ายมากไปน้อย)
+            </div>
+
+            <div style="display: grid; grid-template-columns: 5fr 7fr; gap: 18px; align-items: center; margin-bottom: 18px;">
+              <div style="background-color: #f8fafc; border-radius: 12px; padding: 14px; text-align: center; border: 1px solid #e2e8f0;">
+                <div style="font-size: 15.5px; font-weight: 800; color: #0d47a1; margin-bottom: 10px;">🍩 สัดส่วนงบประมาณจัดสรร (ล้านบาท)</div>
+                ${donutImgTag}
+              </div>
+              <div style="background-color: #f8fafc; border-radius: 12px; padding: 14px; text-align: center; border: 1px solid #e2e8f0;">
+                <div style="font-size: 15.5px; font-weight: 800; color: #0d47a1; margin-bottom: 10px;">📊 ร้อยละผลการเบิกจ่ายแยกตามประเภทงบ (%)</div>
+                ${barImgTag}
+              </div>
+            </div>
+
+            <div style="background-color: #f0f9ff; border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; border: 1.5px solid #bae6fd;">
+              <div style="font-size: 16px; font-weight: 800; color: #0d47a1; margin-bottom: 10px;">
+                🥧 สรุปสัดส่วนตามกิจกรรมใต้ผลผลิต — แหล่งงบ: ${escapeHtmlStr(actSrcLabel)}
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start;">
+                <div style="background-color: #ffffff; border-radius: 10px; padding: 12px; border: 1px solid #dbeafe;">
+                  <div style="font-size: 15px; font-weight: 800; color: #0d47a1; text-align: center; margin-bottom: 8px;">🥧 สัดส่วนงบประมาณจัดสรร (ล้านบาท)</div>
+                  ${actAllocImgTag || '<div style="text-align:center;color:#64748b;padding:20px;">ไม่มีข้อมูล</div>'}
+                  <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px;">${actAllocLegendHtml}</div>
+                </div>
+                <div style="background-color: #ffffff; border-radius: 10px; padding: 12px; border: 1px solid #dcfce7;">
+                  <div style="font-size: 15px; font-weight: 800; color: #15803d; text-align: center; margin-bottom: 8px;">🥧 สัดส่วนผลเบิกจ่าย (ล้านบาท)</div>
+                  ${actPaidImgTag || '<div style="text-align:center;color:#64748b;padding:20px;">ไม่มีข้อมูล</div>'}
+                  <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px;">${actPaidLegendHtml}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ตารางข้อมูลรายโครงการ/หน่วยงาน แบ่ง 2 คอลัมน์เพื่อความคมชัดและอ่านง่ายใน LINE -->
+            <div style="display: grid; grid-template-columns: ${rightColHtml ? '1fr 1fr' : '1fr'}; gap: 16px; align-items: start;">
+              <div>${leftColHtml}</div>
+              ${rightColHtml ? `<div>${rightColHtml}</div>` : ''}
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 2: สรุปผลการดำเนินงานตามขั้นตอน -->
+          <div style="background-color: #ffffff; border-radius: 16px; padding: 18px 20px; border: 1.5px solid #bbf7d0; box-shadow: 0 4px 14px rgba(46,125,50,0.06);">
+            <div style="border-left: 6px solid #2e7d32; padding-left: 12px; font-size: 20px; font-weight: 800; color: #2e7d32; margin-bottom: 14px;">
+              📌 2. สรุปผลการดำเนินงานตามขั้นตอน
+            </div>
+
+            <div style="display: grid; grid-template-columns: 5fr 7fr; gap: 18px; align-items: center; margin-bottom: 16px;">
+              <div style="background-color: #f8fafc; border-radius: 12px; padding: 14px; text-align: center; border: 1px solid #e2e8f0;">
+                <div style="font-size: 15.5px; font-weight: 800; color: #2e7d32; margin-bottom: 10px;">🍕 สัดส่วนผลการดำเนินงานทุกโครงการ</div>
+                ${pieImgTag}
+              </div>
+              <div style="background-color: #f8fafc; border-radius: 12px; padding: 14px; text-align: center; border: 1px solid #e2e8f0;">
+                <div style="font-size: 15.5px; font-weight: 800; color: #2e7d32; margin-bottom: 10px;">📊 จำนวนรายการตามขั้นตอน แยกตามแหล่งงบประมาณ</div>
+                ${sBarImgTag}
+              </div>
+            </div>
+
+            <div style="font-size: 16px; font-weight: 800; color: #2e7d32; margin-bottom: 8px;">📋 ตารางสรุปจำนวนรายการตามขั้นตอนการดำเนินงาน</div>
+            <table class="table table-bordered align-middle text-center m-0" style="width: 100%; font-size: 14.5px;">
+              <thead class="table-success" style="font-size: 14.5px;">
+                <tr>
+                  <th class="text-start">แหล่งงบประมาณ</th>
+                  <th style="color: #2e7d32;">แล้วเสร็จ (≥99%)</th>
+                  <th style="color: #0288d1;">อยู่ระหว่างก่อสร้าง/จัดซื้อ (เบิกจ่ายแล้ว หรือ มีข้อผูกพัน)</th>
+                  <th style="color: #ed6c02;">ระหว่างจัดซื้อ/จัดจ้าง (ยังไม่เบิกจ่าย & ไม่มีข้อผูกพัน)</th>
+                  <th style="color: #d32f2f;">ยกเลิก</th>
+                  <th>รวมจำนวนรายการ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${statusTableHtml}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- แถบ Footer หน่วยงาน -->
+        <div style="background-color: #051d42; color: #e0f2fe; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700;">
+          <span>💡 จัดทำโดย: ฝ่ายติดตามและประเมินผล ส่วนแผนงาน สำนักงานชลประทานที่ 11 กรมชลประทาน</span>
+          <span>🌐 https://monitoringrio11-ctrl.github.io/main_dashboard/</span>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(board);
+    await new Promise(r => setTimeout(r, 300));
+
+    const canvas = await html2canvas(board, {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: '#062147',
+      logging: false
+    });
+
+    document.body.removeChild(board);
+
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    triggerCanvasDownload(canvas, `Infographic_ภาพรวม_สชป11_${dateStamp}.png`);
+  } catch (err) {
+    console.error('Export Infographic error:', err);
+    alert('เกิดข้อผิดพลาดในการสร้างภาพ Infographic: ' + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+    }
+  }
+}
+
+// ========================================================
+// 🎛️ เมนูตัวเลือกการดาวน์โหลดภาพ (ส่ง LINE แบบเดิม vs PPT Slide 16:9 1 แผ่น)
+// ========================================================
+function closeExportMenu() {
+  const menu = document.getElementById('exportModeMenu');
+  if (menu) menu.classList.remove('open');
+}
+
+function toggleExportMenu(event) {
+  if (event) event.stopPropagation();
+  const btn = document.getElementById('btnExportInfographic');
+  const menu = document.getElementById('exportModeMenu');
+  if (!btn || !menu || btn.disabled) return;
+
+  const isOpen = menu.classList.contains('open');
+  if (isOpen) {
+    closeExportMenu();
+    return;
+  }
+
+  menu.classList.add('open');
+  const rect = btn.getBoundingClientRect();
+  const menuWidth = menu.offsetWidth || 300;
+  const menuHeight = menu.offsetHeight || 130;
+  let left = rect.right - menuWidth;
+  if (left < 10) left = 10;
+  if (left + menuWidth > window.innerWidth - 10) {
+    left = Math.max(10, window.innerWidth - menuWidth - 10);
+  }
+  let top = rect.bottom + 8;
+  if (top + menuHeight > window.innerHeight - 10) {
+    top = Math.max(10, rect.top - menuHeight - 8);
+  }
+  menu.style.left = left + 'px';
+  menu.style.top = top + 'px';
+}
+
+document.addEventListener('click', closeExportMenu);
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeExportMenu();
+});
+window.addEventListener('resize', closeExportMenu);
+
+function handleExportSelect(mode) {
+  closeExportMenu();
+  const btn = document.getElementById('btnExportInfographic');
+  if (mode === 'ppt') {
+    downloadOverviewPptSlide(btn);
+  } else {
+    downloadOverviewInfographic(btn);
+  }
+}
+
+// ========================================================
+// 🖥️ ฟังก์ชันสร้างภาพ PPT Slide 16:9 (2560x1440 พอดี 1 แผ่น ครบทุกโครงการ/หน่วยงาน, ส่งออก 4K 3840x2160)
+// ========================================================
+async function downloadOverviewPptSlide(btn) {
+  const originalText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '⏳ กำลังสร้างภาพ PPT 16:9...';
+  }
+
+  try {
+    const activeProjects = (rawAllProjects || []).filter(p => !isProjectCancelled(p));
+    const cancelFromAll = (rawAllProjects || []).filter(p => isProjectCancelled(p)).length;
+    const cancelCount = parseInt((document.getElementById('cancelledCount')?.innerText || '0').replace(/,/g, ''), 10) || cancelFromAll;
+
+    // 1) จัดกลุ่มครบทุกโครงการ/หน่วยงาน แยกตามแหล่งงบประมาณ (ไม่รวมรายการที่ยกเลิก)
+    const sourceGroup = {};
+    activeProjects.forEach(p => {
+      const agency = p[0] || 'ไม่ระบุหน่วยงาน';
+      const src = p[1] || 'อื่นๆ';
+      const alloc = Number(p[3]) || 0;
+      const paid = Number(p[4]) || 0;
+      const budget = Number(p[8]) || 0;
+      if (!sourceGroup[src]) sourceGroup[src] = {};
+      if (!sourceGroup[src][agency]) {
+        sourceGroup[src][agency] = { cnt: 0, budget: 0, alloc: 0, paid: 0 };
+      }
+      sourceGroup[src][agency].cnt += 1;
+      sourceGroup[src][agency].budget += budget;
+      sourceGroup[src][agency].alloc += alloc;
+      sourceGroup[src][agency].paid += paid;
+    });
+
+    const sortedSrcs = Object.keys(sourceGroup).sort((a, b) => getSrcSortOrder(a) - getSrcSortOrder(b));
+    let grandBudget = 0, grandAlloc = 0, grandPaid = 0, grandActiveCnt = 0;
+
+    // เตรียมข้อมูลการ์ดแต่ละแหล่งงบประมาณพร้อมรายชื่อโครงการ/หน่วยงานทั้งหมด
+    const parsedSources = sortedSrcs.map(srcName => {
+      const agenciesObj = sourceGroup[srcName];
+      const themeColor = getBudgetColor(srcName);
+      let totalSrcBudget = 0, totalSrcAlloc = 0, totalSrcPaid = 0, totalSrcCnt = 0;
+
+      const agencyList = Object.keys(agenciesObj).map(agName => {
+        const item = agenciesObj[agName];
+        totalSrcBudget += item.budget;
+        totalSrcAlloc += item.alloc;
+        totalSrcPaid += item.paid;
+        totalSrcCnt += item.cnt;
+        const pct = item.alloc > 0 ? Math.round((item.paid / item.alloc) * 10000) / 100 : 0;
+        return { name: agName, cnt: item.cnt, budget: item.budget, alloc: item.alloc, paid: item.paid, pct: pct };
+      });
+
+      agencyList.sort((a, b) => b.pct - a.pct);
+      const totalSrcPct = totalSrcAlloc > 0 ? Math.round((totalSrcPaid / totalSrcAlloc) * 10000) / 100 : 0;
+
+      grandBudget += totalSrcBudget;
+      grandAlloc += totalSrcAlloc;
+      grandPaid += totalSrcPaid;
+      grandActiveCnt += totalSrcCnt;
+
+      return {
+        srcName, themeColor, totalSrcBudget, totalSrcAlloc, totalSrcPaid, totalSrcCnt, totalSrcPct, agencyList
+      };
+    });
+
+    const grandPct = grandAlloc > 0 ? (grandPaid / grandAlloc * 100) : 0;
+    const grandRemain = Math.max(0, grandAlloc - grandPaid);
+    const updateText = document.getElementById('updateText')?.innerText || '';
+
+    // คำนวณจำนวนคอลัมน์ที่เหมาะสม (2 หรือ 3 คอลัมน์) เพื่อให้แสดงครบทุกโครงการ/หน่วยงานพอดี 1 แผ่น 16:9
+    const totalWeightedRows = parsedSources.reduce((sum, s) => sum + s.agencyList.length + 2.8, 0);
+    const initialCols = parsedSources.length <= 1 ? 1 : (totalWeightedRows > 78 ? 3 : 2);
+
+    function buildProjectCardsGridHtml(compactLevel, colsOverride) {
+      const numCols = colsOverride || initialCols;
+      const is3Col = (numCols === 3);
+      const fSize = compactLevel === 0
+        ? (is3Col ? '10.8px' : '12.5px')
+        : (compactLevel === 1 ? (is3Col ? '9.8px' : '11.2px') : (is3Col ? '9px' : '10.2px'));
+      const thSize = compactLevel === 0
+        ? (is3Col ? '10.2px' : '11.8px')
+        : (compactLevel === 1 ? (is3Col ? '9.4px' : '10.6px') : (is3Col ? '8.8px' : '9.8px'));
+      const hdrSize = compactLevel === 0
+        ? (is3Col ? '11.5px' : '13px')
+        : (is3Col ? '10.5px' : '11.8px');
+      const padY = compactLevel === 0
+        ? (is3Col ? '3px' : '4.5px')
+        : (compactLevel === 1 ? '2.2px' : '1.5px');
+      const padX = is3Col ? '4px' : '6px';
+      const hdrPad = compactLevel === 0 ? '6px 10px' : '4px 8px';
+      const cardGap = compactLevel === 0 ? '10px' : '6px';
+      const barColW = is3Col ? '88px' : '116px';
+
+      const cardsWithWeight = parsedSources.map(s => {
+        let rowsHtml = '';
+        s.agencyList.forEach((ag, idx) => {
+          let barColor = '#d32f2f';
+          if (ag.pct >= 75) barColor = '#2e7d32';
+          else if (ag.pct >= 50) barColor = '#0288d1';
+          else if (ag.pct >= 30) barColor = '#ed6c02';
+
+          rowsHtml += `
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'}; font-size: ${fSize};">
+              <td style="padding: ${padY} ${padX}; text-align: center; color: #64748b; font-weight: 700;">${idx + 1}</td>
+              <td style="padding: ${padY} ${padX}; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: ${is3Col ? '130px' : '195px'};">
+                <span style="background-color: #e8eaf6; color: #1a237e; font-weight: 700; padding: 1px 5px; border-radius: 4px; display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;">${escapeHtmlStr(ag.name)}</span>
+              </td>
+              <td style="padding: ${padY} ${padX}; text-align: center; font-weight: 700; color: #1e293b;">${ag.cnt.toLocaleString()}</td>
+              <td style="padding: ${padY} ${padX}; text-align: right; font-weight: 700; color: #475569; white-space: nowrap;">${ag.budget.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td style="padding: ${padY} ${padX}; text-align: right; font-weight: 700; color: #0f172a; white-space: nowrap;">${ag.alloc.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td style="padding: ${padY} ${padX}; text-align: right; font-weight: 700; color: #15803d; white-space: nowrap;">${ag.paid.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td style="padding: ${padY} ${padX}; width: ${barColW};">
+                <div style="display: flex; align-items: center; gap: 4px;">
+                  <span style="min-width: ${is3Col ? '36px' : '42px'}; text-align: right; font-weight: 800; color: ${barColor};">${ag.pct}%</span>
+                  <div style="flex: 1; height: 7px; background-color: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                    <div style="width: ${Math.min(ag.pct, 100)}%; height: 100%; background-color: ${barColor}; border-radius: 4px;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>`;
+        });
+
+        const html = `
+          <div style="background-color: #ffffff; border-radius: 9px; overflow: hidden; border: 1.5px solid #cbd5e1; margin-bottom: ${cardGap}; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            <div style="background-color: ${s.themeColor}; color: #ffffff; padding: ${hdrPad}; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 5px; font-size: ${hdrSize}; font-weight: 800;">
+                <span>📌 ${escapeHtmlStr(s.srcName)}</span>
+                <span style="background: #ffffff; color: #0f172a; font-size: ${thSize}; padding: 0 6px; border-radius: 8px;">${s.totalSrcCnt.toLocaleString()}</span>
+              </div>
+              <div style="font-size: ${thSize}; font-weight: 700; white-space: nowrap;">
+                ปีปัจจุบัน <b style="color:#e0f2fe;">${s.totalSrcBudget.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b> |
+                จัดสรร <b style="color:#ffd54f;">${s.totalSrcAlloc.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b> |
+                เบิก <b style="color:#a7f3d0;">${s.totalSrcPaid.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>
+                (<b>${s.totalSrcPct}%</b>)
+              </div>
+            </div>
+            <table style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr style="background-color: #f1f5f9; border-bottom: 1.5px solid #cbd5e1; color: #334155; font-size: ${thSize}; font-weight: 800;">
+                  <th style="padding: ${padY} ${padX}; text-align: center; width: 24px;">#</th>
+                  <th style="padding: ${padY} ${padX}; text-align: left;">โครงการ / หน่วยงาน</th>
+                  <th style="padding: ${padY} ${padX}; text-align: center;">รายการ</th>
+                  <th style="padding: ${padY} ${padX}; text-align: right;">ปีปัจจุบัน</th>
+                  <th style="padding: ${padY} ${padX}; text-align: right;">จัดสรร</th>
+                  <th style="padding: ${padY} ${padX}; text-align: right;">เบิกจ่าย</th>
+                  <th style="padding: ${padY} ${padX}; text-align: center; color: #0d47a1;">% เบิกจ่าย</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>`;
+        return { html, weight: s.agencyList.length + 2.8 };
+      });
+
+      // จัดสมดุลการ์ดลงแต่ละคอลัมน์ให้สูงใกล้เคียงกันที่สุด
+      const colHtmls = Array.from({ length: numCols }, () => '');
+      const colWeights = Array.from({ length: numCols }, () => 0);
+      cardsWithWeight.forEach(card => {
+        let minIdx = 0;
+        for (let i = 1; i < numCols; i++) {
+          if (colWeights[i] < colWeights[minIdx]) minIdx = i;
+        }
+        colHtmls[minIdx] += card.html;
+        colWeights[minIdx] += card.weight;
+      });
+
+      return `
+        <div style="display: grid; grid-template-columns: repeat(${numCols}, 1fr); gap: 10px; align-items: start; width: 100%;">
+          ${colHtmls.map(col => `<div style="min-width: 0;">${col}</div>`).join('')}
+        </div>`;
+    }
+
+    // 2) สรุปสถานะการดำเนินงาน (Left-Bottom)
+    const statusSummary = calculateStatusSummary(rawAllProjects, true);
+    const statusSources = Object.keys(statusSummary).sort((a, b) => getSrcSortOrder(a) - getSrcSortOrder(b));
+    let stDone = 0, stConst = 0, stProc = 0, stCancel = 0, stGrand = 0;
+
+    const stRowCount = statusSources.length;
+    const stFontSize = stRowCount > 6 ? '10.8px' : '11.8px';
+    const stPadY = stRowCount > 6 ? '3px' : '4.5px';
+
+    let statusRowsHtml = '';
+    statusSources.forEach((src, idx) => {
+      const s = statusSummary[src];
+      const vDone = s['แล้วเสร็จ'] || 0;
+      const vConst = s['อยู่ระหว่างดำเนินการก่อสร้าง/จัดซื้อ'] || 0;
+      const vProc = s['ระหว่างจัดซื้อ/จัดจ้าง'] || 0;
+      const vCancel = s['ยกเลิก'] || 0;
+      const vTotal = s['totalCount'] || (vDone + vConst + vProc + vCancel);
+
+      stDone += vDone; stConst += vConst; stProc += vProc; stCancel += vCancel; stGrand += vTotal;
+
+      statusRowsHtml += `
+        <tr style="border-bottom: 1px solid #e2e8f0; background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'}; font-size: ${stFontSize};">
+          <td style="padding: ${stPadY} 6px; text-align: left; font-weight: 700; color: #0f172a; white-space: nowrap;">${escapeHtmlStr(src)}</td>
+          <td style="padding: ${stPadY} 5px; text-align: center; font-weight: 700; color: #2e7d32;">${vDone.toLocaleString()}</td>
+          <td style="padding: ${stPadY} 5px; text-align: center; font-weight: 700; color: #0288d1;">${vConst.toLocaleString()}</td>
+          <td style="padding: ${stPadY} 5px; text-align: center; font-weight: 700; color: #ed6c02;">${vProc.toLocaleString()}</td>
+          <td style="padding: ${stPadY} 5px; text-align: center; font-weight: 700; color: #d32f2f;">${vCancel.toLocaleString()}</td>
+          <td style="padding: ${stPadY} 5px; text-align: center; font-weight: 800; color: #0f172a; background-color: #f1f5f9;">${vTotal.toLocaleString()}</td>
+        </tr>`;
+    });
+
+    statusRowsHtml += `
+      <tr style="background-color: #dcfce7; border-top: 2px solid #2e7d32; font-weight: 800; font-size: ${stFontSize};">
+        <td style="padding: ${stPadY} 6px; text-align: left; color: #14532d;">รวมทั้งหมด</td>
+        <td style="padding: ${stPadY} 5px; text-align: center; color: #2e7d32;">${stDone.toLocaleString()}</td>
+        <td style="padding: ${stPadY} 5px; text-align: center; color: #0288d1;">${stConst.toLocaleString()}</td>
+        <td style="padding: ${stPadY} 5px; text-align: center; color: #ed6c02;">${stProc.toLocaleString()}</td>
+        <td style="padding: ${stPadY} 5px; text-align: center; color: #d32f2f;">${stCancel.toLocaleString()}</td>
+        <td style="padding: ${stPadY} 5px; text-align: center; color: #14532d;">${stGrand.toLocaleString()}</td>
+      </tr>`;
+
+    const stPct = v => stGrand > 0 ? (v / stGrand * 100).toFixed(1) + '%' : '0.0%';
+
+    // 3) ข้อมูลกิจกรรมใต้ผลผลิต (Left-Middle)
+    const actSelVal = document.getElementById('activitySourceFilter')?.value || 'all';
+    const actSrcLabel = actSelVal === 'all' ? 'ทุกแหล่งงบประมาณ' : actSelVal;
+    const actAgg = getActivityAggregatedData(actSelVal);
+    const MAX_SLIDE_ACTS = 12;
+    let slideActs = actAgg.items.slice(0, MAX_SLIDE_ACTS);
+    if (actAgg.items.length > MAX_SLIDE_ACTS) {
+      const rest = actAgg.items.slice(MAX_SLIDE_ACTS - 1);
+      const restAlloc = rest.reduce((s, x) => s + x.alloc, 0);
+      const restPaid = rest.reduce((s, x) => s + x.paid, 0);
+      const restCnt = rest.reduce((s, x) => s + x.cnt, 0);
+      slideActs = actAgg.items.slice(0, MAX_SLIDE_ACTS - 1).concat([{
+        name: `อื่นๆ (อีก ${rest.length} กิจกรรม)`,
+        cnt: restCnt,
+        alloc: restAlloc,
+        paid: restPaid,
+        isOther: true
+      }]);
+    }
+
+    const actLegendGridHtml = slideActs.map((item, idx) => {
+      const color = item.isOther ? '#94a3b8' : getActivityColor(item.name, idx);
+      const aPct = actAgg.totalAlloc > 0 ? (item.alloc / actAgg.totalAlloc * 100).toFixed(1) : '0.0';
+      const pPct = actAgg.totalPaid > 0 ? (item.paid / actAgg.totalPaid * 100).toFixed(1) : '0.0';
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;padding:3px 6px;background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;font-size:11px;min-width:0;">
+          <div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;">
+            <span style="width:9px;height:9px;border-radius:2px;background:${color};flex-shrink:0;"></span>
+            <span style="font-weight:700;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtmlStr(item.name)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;white-space:nowrap;">
+            <span style="background:#e3f2fd;color:#0d47a1;font-weight:800;padding:1px 5px;border-radius:4px;font-size:10px;">จัดสรร ${aPct}%</span>
+            <span style="background:#e8f5e9;color:#1b5e20;font-weight:800;padding:1px 5px;border-radius:4px;font-size:10px;">เบิก ${pPct}%</span>
+          </div>
+        </div>`;
+    }).join('');
+
+    // 4) ดึงรูปกราฟทั้งหมดตามสัดส่วนจริง 100% (ป้องกันวงกลมเบี้ยว)
+    const donutImgTag    = getCrispChartImgHtml('disburseDonutChart', 285, 390);
+    const barImgTag      = getCrispChartImgHtml('disburseBarChart', 285, 420);
+    const actAllocImgTag = getCrispChartImgHtml('activityAllocPieChart', 166, 390);
+    const actPaidImgTag  = getCrispChartImgHtml('activityPaidPieChart', 166, 390);
+    const pieImgTag      = getCrispChartImgHtml('statusPieChart', 124, 240);
+
+    const slide = document.createElement('div');
+    slide.style.cssText = `
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 2560px;
+      height: 1440px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      font-family: 'Sarabun', sans-serif;
+      background-color: #e8f3fe;
+      background-image: linear-gradient(180deg, #e3f2fd 0%, #f5faff 55%, #e1f5fe 100%);
+      color: #0f172a;
+      z-index: -1;
+    `;
+
+    slide.innerHTML = `
+      <!-- Header (76px) -->
+      <div style="height: 76px; flex-shrink: 0; background-color: #072a60; background-image: linear-gradient(135deg, #051d42 0%, #0d47a1 55%, #0288d1 100%); color: #ffffff; padding: 0 26px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #29b6f6; box-sizing: border-box;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="background-color: #ffd54f; color: #051d42; font-weight: 800; font-size: 13.5px; padding: 5px 12px; border-radius: 10px; line-height: 1.2; text-align: center;">
+            💧 กรมชลประทาน<br><span style="font-size: 12px;">สชป.11 (RID)</span>
+          </div>
+          <div>
+            <div style="font-size: 26px; font-weight: 800; line-height: 1.15; color: #ffffff;">
+              🌊 รายงานผลการเบิกจ่ายงบประมาณและสถานะดำเนินงาน สำนักงานชลประทานที่ 11 (ภาพรวมครบทุกโครงการ)
+            </div>
+            <div style="font-size: 14.5px; color: #e0f2fe; font-weight: 700; margin-top: 2px;">
+              📅 ${escapeHtmlStr(updateText)}
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="background-color: rgba(255, 213, 79, 0.2); border: 1.5px solid #ffd54f; border-radius: 10px; padding: 5px 16px; text-align: center;">
+            <div style="font-size: 11.5px; color: #fef08a; font-weight: 700;">ใช้งานปกติ</div>
+            <div style="font-size: 22px; font-weight: 800; color: #ffd54f; line-height: 1.1;">${grandActiveCnt.toLocaleString()} <span style="font-size: 13px;">รายการ</span></div>
+          </div>
+          <div style="background-color: rgba(239, 68, 68, 0.22); border: 1.5px solid #fca5a5; border-radius: 10px; padding: 5px 16px; text-align: center;">
+            <div style="font-size: 11.5px; color: #fecaca; font-weight: 700;">ยกเลิก</div>
+            <div style="font-size: 22px; font-weight: 800; color: #fca5a5; line-height: 1.1;">${cancelCount.toLocaleString()} <span style="font-size: 13px;">รายการ</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Body (1332px) -->
+      <div style="height: 1332px; flex-shrink: 0; padding: 12px 20px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; overflow: hidden;">
+
+        <!-- KPI Row (82px) -->
+        <div style="height: 82px; flex-shrink: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;">
+          <div style="background: #ffffff; border-radius: 12px; padding: 8px 18px; border-left: 6px solid #37474f; box-shadow: 0 2px 8px rgba(13,71,161,0.08); display: flex; flex-direction: column; justify-content: center;">
+            <div style="font-size: 13.5px; color: #475569; font-weight: 800;">📋 งบประมาณปีปัจจุบันรวม</div>
+            <div style="font-size: 28px; font-weight: 800; color: #37474f; line-height: 1.1;">${grandBudget.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} <span style="font-size: 14px; color: #64748b; font-weight: 700;">ล้านบาท</span></div>
+          </div>
+          <div style="background: #ffffff; border-radius: 12px; padding: 8px 18px; border-left: 6px solid #0d47a1; box-shadow: 0 2px 8px rgba(13,71,161,0.08); display: flex; flex-direction: column; justify-content: center;">
+            <div style="font-size: 13.5px; color: #475569; font-weight: 800;">💰 งบประมาณจัดสรรรวม</div>
+            <div style="font-size: 28px; font-weight: 800; color: #0d47a1; line-height: 1.1;">${grandAlloc.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} <span style="font-size: 14px; color: #64748b; font-weight: 700;">ล้านบาท</span></div>
+          </div>
+          <div style="background: #ffffff; border-radius: 12px; padding: 8px 18px; border-left: 6px solid #15803d; box-shadow: 0 2px 8px rgba(13,71,161,0.08); display: flex; flex-direction: column; justify-content: center;">
+            <div style="font-size: 13.5px; color: #475569; font-weight: 800;">✅ ผลการเบิกจ่ายสะสม</div>
+            <div style="font-size: 28px; font-weight: 800; color: #15803d; line-height: 1.1;">${grandPaid.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} <span style="font-size: 14px; color: #64748b; font-weight: 700;">ล้านบาท</span></div>
+          </div>
+          <div style="background: #ffffff; border-radius: 12px; padding: 8px 18px; border-left: 6px solid #0288d1; box-shadow: 0 2px 8px rgba(13,71,161,0.08); display: flex; flex-direction: column; justify-content: center;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <span style="font-size: 13.5px; color: #475569; font-weight: 800;">📈 ร้อยละเบิกจ่ายรวม</span>
+              <span style="font-size: 26px; font-weight: 800; color: #0288d1; line-height: 1.05;">${grandPct.toFixed(2)}%</span>
+            </div>
+            <div style="height: 9px; background-color: #e2e8f0; border-radius: 5px; margin-top: 7px; overflow: hidden;">
+              <div style="width: ${Math.min(grandPct, 100)}%; height: 100%; background: linear-gradient(90deg, #0d47a1, #0288d1); border-radius: 5px;"></div>
+            </div>
+          </div>
+          <div style="background: #ffffff; border-radius: 12px; padding: 8px 18px; border-left: 6px solid #e65100; box-shadow: 0 2px 8px rgba(13,71,161,0.08); display: flex; flex-direction: column; justify-content: center;">
+            <div style="font-size: 13.5px; color: #475569; font-weight: 800;">⏳ งบประมาณคงเหลือ (${(100 - grandPct).toFixed(2)}%)</div>
+            <div style="font-size: 28px; font-weight: 800; color: #e65100; line-height: 1.1;">${grandRemain.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} <span style="font-size: 14px; color: #64748b; font-weight: 700;">ล้านบาท</span></div>
+          </div>
+        </div>
+
+        <!-- Main 2-Column Content (1214px): Left Charts (860px) + Right All Projects (1646px) -->
+        <div style="height: 1214px; flex-shrink: 0; display: grid; grid-template-columns: 860px 1fr; gap: 14px; overflow: hidden;">
+
+          <!-- Left Column: All Summary Charts & Status (860 x 1214) -->
+          <div style="display: flex; flex-direction: column; gap: 12px; height: 1214px; overflow: hidden;">
+
+            <!-- Card A: Overall Donut + Bar (368px) -->
+            <div style="height: 368px; flex-shrink: 0; background: #ffffff; border-radius: 14px; padding: 10px 12px; border: 1.5px solid #bfdbfe; box-shadow: 0 3px 10px rgba(13,71,161,0.06); display: grid; grid-template-columns: 395px 1fr; gap: 10px; box-sizing: border-box; overflow: hidden;">
+              <div style="display: flex; flex-direction: column; overflow: hidden; background: #f8fafc; border-radius: 10px; padding: 8px; border: 1px solid #e2e8f0;">
+                <div style="font-size: 13.5px; font-weight: 800; color: #0d47a1; text-align: center; margin-bottom: 4px;">🍩 สัดส่วนงบประมาณจัดสรร (ลบ.)</div>
+                <div style="flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden;">${donutImgTag}</div>
+              </div>
+              <div style="display: flex; flex-direction: column; overflow: hidden; background: #f8fafc; border-radius: 10px; padding: 8px; border: 1px solid #e2e8f0;">
+                <div style="font-size: 13.5px; font-weight: 800; color: #0d47a1; text-align: center; margin-bottom: 4px;">📊 ร้อยละเบิกจ่ายตามประเภทงบ (%)</div>
+                <div style="flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden;">${barImgTag}</div>
+              </div>
+            </div>
+
+            <!-- Card B: Activity 2 Pie Charts (446px) -->
+            <div style="height: 446px; flex-shrink: 0; background: #ffffff; border-radius: 14px; padding: 10px 12px; border: 1.5px solid #bae6fd; box-shadow: 0 3px 10px rgba(2,136,209,0.07); display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <div style="font-size: 14.5px; font-weight: 800; color: #0277bd; border-left: 4px solid #0288d1; padding-left: 8px;">
+                  🥧 สรุปตามกิจกรรมใต้ผลผลิต
+                </div>
+                <span style="background: #e0f2fe; color: #0369a1; font-size: 11.5px; font-weight: 800; padding: 2px 10px; border-radius: 10px;">
+                  แหล่งงบ: ${escapeHtmlStr(actSrcLabel)}
+                </span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; height: 196px; flex-shrink: 0;">
+                <div style="background: #f8fbff; border: 1px solid #dbeafe; border-radius: 10px; padding: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;">
+                  <div style="font-size: 12px; font-weight: 800; color: #0d47a1; margin-bottom: 2px;">งบจัดสรร (${actAgg.totalAlloc.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ลบ.)</div>
+                  ${actAllocImgTag || '<div style="color:#94a3b8;font-size:12px;">ไม่มีข้อมูล</div>'}
+                </div>
+                <div style="background: #f6fef9; border: 1px solid #bbf7d0; border-radius: 10px; padding: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;">
+                  <div style="font-size: 12px; font-weight: 800; color: #15803d; margin-bottom: 2px;">ผลเบิกจ่าย (${actAgg.totalPaid.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ลบ.)</div>
+                  ${actPaidImgTag || '<div style="color:#94a3b8;font-size:12px;">ยังไม่มีเบิกจ่าย</div>'}
+                </div>
+              </div>
+              <div style="flex: 1; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; align-content: start; overflow: hidden;">
+                ${actLegendGridHtml}
+              </div>
+            </div>
+
+            <!-- Card C: Operation Status Summary (376px) -->
+            <div style="height: 376px; flex-shrink: 0; background: #ffffff; border-radius: 14px; padding: 10px 12px; border: 1.5px solid #bbf7d0; box-shadow: 0 3px 10px rgba(46,125,50,0.06); display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;">
+              <div style="font-size: 14.5px; font-weight: 800; color: #2e7d32; border-left: 4px solid #2e7d32; padding-left: 8px; margin-bottom: 6px;">
+                📌 สรุปผลการดำเนินงานตามขั้นตอน
+              </div>
+              <div style="height: 130px; flex-shrink: 0; display: grid; grid-template-columns: 250px 1fr; gap: 10px; align-items: center;">
+                <div style="display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                  ${pieImgTag}
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                  <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #2e7d32; border-radius: 8px; padding: 5px 9px;">
+                    <div style="font-size: 11px; color: #166534; font-weight: 700;">✅ แล้วเสร็จ (≥99%)</div>
+                    <div style="font-size: 17px; font-weight: 800; color: #2e7d32;">${stDone.toLocaleString()} <span style="font-size: 11.5px; font-weight: 700;">(${stPct(stDone)})</span></div>
+                  </div>
+                  <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0288d1; border-radius: 8px; padding: 5px 9px;">
+                    <div style="font-size: 11px; color: #075985; font-weight: 700;">🏗️ ก่อสร้าง/จัดซื้อ</div>
+                    <div style="font-size: 17px; font-weight: 800; color: #0288d1;">${stConst.toLocaleString()} <span style="font-size: 11.5px; font-weight: 700;">(${stPct(stConst)})</span></div>
+                  </div>
+                  <div style="background: #fff7ed; border: 1px solid #fed7aa; border-left: 4px solid #ed6c02; border-radius: 8px; padding: 5px 9px;">
+                    <div style="font-size: 11px; color: #9a3412; font-weight: 700;">📋 จัดซื้อ/จัดจ้าง</div>
+                    <div style="font-size: 17px; font-weight: 800; color: #ed6c02;">${stProc.toLocaleString()} <span style="font-size: 11.5px; font-weight: 700;">(${stPct(stProc)})</span></div>
+                  </div>
+                  <div style="background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #d32f2f; border-radius: 8px; padding: 5px 9px;">
+                    <div style="font-size: 11px; color: #991b1b; font-weight: 700;">❌ ยกเลิก</div>
+                    <div style="font-size: 17px; font-weight: 800; color: #d32f2f;">${stCancel.toLocaleString()} <span style="font-size: 11.5px; font-weight: 700;">(${stPct(stCancel)})</span></div>
+                  </div>
+                </div>
+              </div>
+              <div style="flex: 1; margin-top: 6px; overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <thead>
+                    <tr style="background-color: #2e7d32; color: #ffffff; font-size: 11.2px; font-weight: 800;">
+                      <th style="padding: 5px 6px; text-align: left;">แหล่งงบประมาณ</th>
+                      <th style="padding: 5px 4px; text-align: center;">แล้วเสร็จ</th>
+                      <th style="padding: 5px 4px; text-align: center;">ก่อสร้าง/จัดซื้อ</th>
+                      <th style="padding: 5px 4px; text-align: center;">จัดซื้อ/จัดจ้าง</th>
+                      <th style="padding: 5px 4px; text-align: center;">ยกเลิก</th>
+                      <th style="padding: 5px 4px; text-align: center;">รวม</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${statusRowsHtml}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: ALL Budget Sources & ALL โครงการ/หน่วยงาน (1646 x 1214) -->
+          <div style="height: 1214px; background: #ffffff; border-radius: 14px; padding: 12px 14px; border: 1.5px solid #bfdbfe; box-shadow: 0 3px 10px rgba(13,71,161,0.06); display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-shrink: 0;">
+              <div style="font-size: 16px; font-weight: 800; color: #0d47a1; border-left: 5px solid #0d47a1; padding-left: 10px;">
+                💰 ผลการเบิกจ่ายงบประมาณ จำแนกตามแหล่งงบประมาณ — ครบทุกโครงการ / หน่วยงาน (เรียงตาม % เบิกจ่ายมากไปน้อย · หน่วย: ล้านบาท)
+              </div>
+              <span style="background: #e3f2fd; color: #0d47a1; font-size: 12.5px; font-weight: 800; padding: 3px 12px; border-radius: 10px; white-space: nowrap;">
+                ${parsedSources.length} แหล่งงบ · ${grandActiveCnt.toLocaleString()} รายการ
+              </span>
+            </div>
+            <div id="pptProjectsWrap" style="flex: 1; position: relative; overflow: hidden;">
+              <div id="pptProjectsInner" style="width: 100%; transform-origin: top left;">
+                ${buildProjectCardsGridHtml(0)}
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Footer (32px) -->
+      <div style="height: 32px; flex-shrink: 0; background-color: #051d42; color: #e0f2fe; padding: 0 26px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; box-sizing: border-box;">
+        <span>💡 จัดทำโดย: ฝ่ายติดตามและประเมินผล ส่วนแผนงาน สำนักงานชลประทานที่ 11 กรมชลประทาน</span>
+        <span>🌐 https://monitoringrio11-ctrl.github.io/main_dashboard/ | PPT Slide 16:9 (3840×2160)</span>
+      </div>
+    `;
+
+    document.body.appendChild(slide);
+
+    // ปรับความกระชับอัตโนมัติ (Compact Level 1 -> 2 -> ขยายเป็น 3 คอลัมน์ -> Scale) เพื่อให้ครบทุกโครงการ/หน่วยงาน 100% ไม่ถูกตัดขอบแน่นอน
+    const pWrap = slide.querySelector('#pptProjectsWrap');
+    const pInner = slide.querySelector('#pptProjectsInner');
+    if (pWrap && pInner) {
+      const maxH = pWrap.clientHeight;
+      if (pInner.scrollHeight > maxH) {
+        pInner.innerHTML = buildProjectCardsGridHtml(1, initialCols);
+      }
+      if (pInner.scrollHeight > maxH) {
+        pInner.innerHTML = buildProjectCardsGridHtml(2, initialCols);
+      }
+      if (pInner.scrollHeight > maxH && initialCols < 3 && parsedSources.length >= 3) {
+        pInner.innerHTML = buildProjectCardsGridHtml(0, 3);
+        if (pInner.scrollHeight > maxH) {
+          pInner.innerHTML = buildProjectCardsGridHtml(1, 3);
+        }
+        if (pInner.scrollHeight > maxH) {
+          pInner.innerHTML = buildProjectCardsGridHtml(2, 3);
+        }
+      }
+      if (pInner.scrollHeight > maxH) {
+        const scaleRatio = Math.max(0.55, (maxH - 2) / pInner.scrollHeight);
+        pInner.style.transform = `scale(${scaleRatio})`;
+        pInner.style.width = `${(100 / scaleRatio).toFixed(3)}%`;
+      }
+    }
+
+    await new Promise(r => setTimeout(r, 300));
+
+    const canvas = await html2canvas(slide, {
+      width: 2560,
+      height: 1440,
+      windowWidth: 2560,
+      windowHeight: 1440,
+      scale: 1.5,
+      useCORS: true,
+      backgroundColor: '#e8f3fe',
+      logging: false
+    });
+
+    document.body.removeChild(slide);
+
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    triggerCanvasDownload(canvas, `PPT_Slide16x9_ภาพรวม_สชป11_${dateStamp}.png`);
+  } catch (err) {
+    console.error('Export PPT Slide error:', err);
+    alert('เกิดข้อผิดพลาดในการสร้างภาพ PPT Slide 16:9: ' + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+    }
+  }
+}
+
+window.onload = loadData;
+</script>
+
+</body>
+</html>
