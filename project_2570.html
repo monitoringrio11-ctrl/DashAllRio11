@@ -1,0 +1,2684 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สรุปผลการบริหารงบประมาณรายจ่าย พ.ศ. 2570 และงบกันไว้เบิกเหลื่อมปี (เชื่อมต่อ Google Sheet สด) - สำนักงานชลประทานที่ 11</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  :root {
+    --navy: #0f2c59;
+    --navy-dark: #091d3e;
+    --teal: #0e7490;
+    --teal-light: #ecfeff;
+    --amber: #b45309;
+    --amber-light: #fffbeb;
+    --crimson: #b91c1c;
+    --crimson-light: #fef2f2;
+    --blue-accent: #1d4ed8;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', 'TH Sarabun New', 'Tahoma', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.42;
+    padding: 10px 12px 18px 12px;
+  }
+
+  /* Top Action Toolbar (Excluded from exported image) */
+  .top-action-bar {
+    max-width: 1720px;
+    margin: 0 auto 10px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 14px;
+    box-shadow: 0 2px 8px rgba(15, 44, 89, 0.06);
+  }
+  .sync-status-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .sync-pill.loading { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+  .sync-pill.live    { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .sync-pill.fallback{ background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    background: currentColor;
+  }
+  .sync-pill.loading .sync-dot {
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.75); }
+  }
+
+  /* Warning banner when .xlsx needs Save as Google Sheets */
+  .xlsx-warning-banner {
+    max-width: 1720px;
+    margin: 0 auto 10px auto;
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    border-left: 5px solid #d97706;
+    border-radius: 9px;
+    padding: 10px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #78350f;
+  }
+  .xlsx-warning-banner.show {
+    display: flex;
+  }
+
+  .action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f2c59;
+    transition: all 0.14s ease;
+  }
+  .btn-ctrl:hover:not(:disabled) {
+    background: #e2e8f0;
+  }
+  .btn-ctrl:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+  .btn-ctrl-blue {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #93c5fd;
+  }
+  .btn-ctrl-blue:hover:not(:disabled) {
+    background: #dbeafe;
+  }
+  .btn-export-slide {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 15px;
+    font-family: inherit;
+    font-size: 13.8px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(21, 128, 61, 0.28);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  }
+  .btn-export-slide:hover:not(:disabled) {
+    background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(21, 128, 61, 0.36);
+  }
+  .btn-export-slide:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  .export-status {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #15803d;
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .export-status.show {
+    display: inline-flex;
+  }
+  .btn-preview-link {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-preview-link:hover {
+    background: #dbeafe;
+  }
+
+  /* Main Slide Container */
+  .slide-container {
+    max-width: 1720px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15, 44, 89, 0.12);
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+  }
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, var(--teal) 100%);
+    color: #fff;
+    padding: 13px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 4px solid #f59e0b;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .emblem {
+    width: 54px;
+    height: 54px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    border: 2px solid #f59e0b;
+  }
+  .header-sub {
+    font-size: 14px;
+    color: #bae6fd;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .header-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+  .header-badge {
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    padding: 8px 14px;
+    text-align: right;
+    font-size: 12.5px;
+    line-height: 1.45;
+    flex-shrink: 0;
+  }
+  .header-badge strong {
+    color: #fde68a;
+    font-size: 13.5px;
+    display: block;
+  }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    padding: 11px 18px 8px 18px;
+    background: #f8fafc;
+  }
+  .kpi-card {
+    background: #fff;
+    border-radius: 9px;
+    padding: 9px 13px;
+    border: 1px solid #cbd5e1;
+    border-top-width: 4px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .kpi-card.clickable {
+    cursor: pointer;
+  }
+  .kpi-card.clickable:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(15, 44, 89, 0.14);
+  }
+  .kpi-navy { border-top-color: var(--navy); }
+  .kpi-teal { border-top-color: var(--teal); }
+  .kpi-amber { border-top-color: #d97706; }
+  .kpi-red { border-top-color: var(--crimson); }
+  .kpi-blue { border-top-color: var(--blue-accent); }
+  .kpi-label {
+    font-size: 12.8px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .kpi-value {
+    font-size: 19.5px;
+    font-weight: 800;
+    margin: 2px 0;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .kpi-navy .kpi-value { color: var(--navy); }
+  .kpi-teal .kpi-value { color: var(--teal); }
+  .kpi-amber .kpi-value { color: var(--amber); }
+  .kpi-red .kpi-value { color: var(--crimson); }
+  .kpi-blue .kpi-value { color: var(--blue-accent); }
+  .kpi-sub {
+    font-size: 12px;
+    color: #334155;
+  }
+
+  /* Section Bar above Main Grid */
+  .hint-bar {
+    padding: 3px 18px 6px 18px;
+    background: #f8fafc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: #0f2c59;
+    font-weight: 700;
+  }
+  .hint-pill {
+    background: #dbeafe;
+    color: #1e3a8a;
+    padding: 3px 11px;
+    border-radius: 999px;
+    border: 1px solid #93c5fd;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Main 2-column content */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.62fr 1fr;
+    gap: 14px;
+    padding: 4px 18px 12px 18px;
+    background: #f8fafc;
+  }
+
+  .panel {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-header.rules-header {
+    background: #1e293b;
+  }
+
+  /* Table */
+  .table-wrap {
+    overflow-x: auto;
+    padding: 8px 8px 4px 8px;
+  }
+  table.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.8px;
+  }
+  table.summary-table th,
+  table.summary-table td {
+    border: 1px solid #cbd5e1;
+    padding: 4.5px 6px;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 1.38;
+  }
+  table.summary-table thead th {
+    background: #1e3a8a;
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.32;
+  }
+  table.summary-table thead tr:first-child th.grp-lt10 {
+    background: #0e7490;
+  }
+  table.summary-table thead tr:first-child th.grp-ge10 {
+    background: #b45309;
+  }
+  table.summary-table thead tr:first-child th.grp-kan {
+    background: #991b1b;
+  }
+  table.summary-table thead tr:nth-child(2) th {
+    background: #334155;
+    font-size: 12px;
+  }
+  table.summary-table td:first-child,
+  table.summary-table th:first-child {
+    text-align: left;
+    padding-left: 8px;
+    white-space: nowrap;
+  }
+  table.summary-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  table.summary-table tbody tr:hover {
+    background: #eff6ff;
+  }
+  table.summary-table tfoot tr {
+    background: #0f2c59;
+    color: #fff;
+    font-weight: 800;
+  }
+  table.summary-table tfoot td {
+    border-color: #1e3a8a;
+    padding: 6.5px 6px;
+  }
+
+  /* Clickable job buttons inside table */
+  .job-btn {
+    display: inline-block;
+    padding: 1.5px 7px;
+    border-radius: 5px;
+    font-weight: 700;
+    font-size: 12.4px;
+    line-height: 1.42;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.14s ease;
+    font-family: inherit;
+    text-decoration: none;
+    vertical-align: middle;
+  }
+  .job-btn-teal {
+    background: #ecfeff;
+    color: #0e7490;
+    border-color: #67e8f9;
+  }
+  .job-btn-teal:hover {
+    background: #0e7490;
+    color: #fff;
+  }
+  .job-btn-amber {
+    background: #fffbeb;
+    color: #b45309;
+    border-color: #fcd34d;
+  }
+  .job-btn-amber:hover {
+    background: #b45309;
+    color: #fff;
+  }
+  .job-btn-red {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fca5a5;
+  }
+  .job-btn-red:hover {
+    background: #b91c1c;
+    color: #fff;
+  }
+  .job-btn-warn {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #f87171;
+  }
+  .job-btn-warn:hover {
+    background: #dc2626;
+    color: #fff;
+  }
+  .job-btn-total {
+    background: #fef08a;
+    color: #0f2c59;
+    border-color: #facc15;
+  }
+  .job-btn-total:hover {
+    background: #facc15;
+    color: #091d3e;
+  }
+  .amt-text {
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 12.2px;
+  }
+  tfoot .amt-text {
+    color: #f1f5f9;
+  }
+
+  .footnote {
+    padding: 6px 10px 9px 10px;
+    font-size: 11.8px;
+    color: #334155;
+    line-height: 1.5;
+  }
+  .fn-link {
+    color: #1d4ed8;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 11.8px;
+    padding: 0 2px;
+  }
+  .fn-link:hover {
+    color: #1e3a8a;
+  }
+
+  /* Right column rules */
+  .rules-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: space-between;
+    height: 100%;
+  }
+  .rule-box {
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    overflow: hidden;
+  }
+  .rule-box-title {
+    padding: 7px 12px;
+    font-weight: 800;
+    font-size: 13.8px;
+    color: #fff;
+    line-height: 1.35;
+  }
+  .rule-box.box-blue .rule-box-title { background: #1d4ed8; }
+  .rule-box.box-red .rule-box-title { background: #b91c1c; }
+  .rule-box.box-dark { background: #0f2c59; color: #fff; border-color: #0f2c59; }
+  .rule-box.box-dark .rule-box-title { background: #091d3e; color: #fde047; border-bottom: 1px solid rgba(255,255,255,0.15); }
+
+  .rule-list {
+    padding: 9px 12px 9px 26px;
+    font-size: 12.8px;
+    line-height: 1.5;
+  }
+  .rule-list li {
+    margin-bottom: 5px;
+  }
+  .rule-list li:last-child {
+    margin-bottom: 0;
+  }
+  .alert-strip {
+    margin: 0 10px 10px 10px;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-left: 4px solid #dc2626;
+    color: #991b1b;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .inline-badge {
+    display: inline-block;
+    background: #fde047;
+    color: #0f2c59;
+    font-weight: 800;
+    padding: 0 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    font-size: 12.4px;
+    line-height: 1.45;
+  }
+  .inline-badge:hover {
+    background: #facc15;
+  }
+
+  /* Footer */
+  .footer {
+    background: #091d3e;
+    color: #e2e8f0;
+    padding: 8px 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* =========================================================
+     EXPORT 1-PAGE 16:9 HIGH-RES SLIDE (1920x1080 -> 4K PNG)
+     Clean executive layout matching reference slide (no button boxes)
+     ========================================================= */
+  .export-staging {
+    position: fixed;
+    left: -100000px;
+    top: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .exp-slide {
+    width: 1920px;
+    height: 1080px;
+    background: #eef3f8;
+    font-family: 'Sarabun', 'TH Sarabun New', 'Tahoma', sans-serif;
+    color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    position: relative;
+  }
+  /* Header */
+  .exp-header {
+    background: linear-gradient(135deg, #081c3a 0%, #0f2e5e 52%, #0e6f8c 100%);
+    color: #ffffff;
+    padding: 12px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 5px solid #f59e0b;
+    flex-shrink: 0;
+  }
+  .exp-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .exp-emblem {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #f59e0b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .exp-sub {
+    font-size: 17px;
+    font-weight: 700;
+    color: #bae6fd;
+    line-height: 1.3;
+  }
+  .exp-title {
+    font-size: 26.5px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.28;
+    margin-top: 2px;
+  }
+  .exp-badge {
+    background: rgba(9, 29, 62, 0.55);
+    border: 2px solid #f59e0b;
+    border-radius: 10px;
+    padding: 8px 16px;
+    text-align: center;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #e2e8f0;
+    flex-shrink: 0;
+  }
+  .exp-badge strong {
+    display: block;
+    color: #fde68a;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  /* 5 KPI Cards */
+  .exp-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    padding: 12px 22px 10px 22px;
+    flex-shrink: 0;
+  }
+  .exp-kpi {
+    background: #ffffff;
+    border-radius: 10px;
+    border: 2.5px solid #0f2c59;
+    padding: 9px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .exp-kpi.k-navy  { border-color: #1e3a5f; }
+  .exp-kpi.k-teal  { border-color: #0e7490; background: #f4fbfd; }
+  .exp-kpi.k-amber { border-color: #d97706; background: #fffdf5; }
+  .exp-kpi.k-red   { border-color: #c81e1e; background: #fff8f8; }
+  .exp-kpi.k-blue  { border-color: #1d4ed8; background: #f5f9ff; }
+  .exp-kpi-lbl {
+    font-size: 14px;
+    font-weight: 700;
+    color: #334155;
+    line-height: 1.3;
+  }
+  .exp-kpi-val {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.28;
+    margin: 2px 0;
+  }
+  .k-navy  .exp-kpi-val { color: #0f2c59; }
+  .k-teal  .exp-kpi-val { color: #0e7490; }
+  .k-amber .exp-kpi-val { color: #b45309; }
+  .k-red   .exp-kpi-val { color: #b91c1c; }
+  .k-blue  .exp-kpi-val { color: #1d4ed8; }
+  .exp-kpi-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.32;
+  }
+
+  /* Main 2-Column Body */
+  .exp-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.66fr 1fr;
+    gap: 18px;
+    padding: 0 22px 10px 22px;
+  }
+  .exp-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .exp-bar {
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .exp-bar-navy { background: #0f2c59; }
+  .exp-bar-red  { background: #b91c1c; }
+
+  /* Clean Executive Table (Auto-fit, NO button boxes) */
+  .exp-table-box {
+    background: #ffffff;
+    border: 1.5px solid #94a3b8;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  table.exp-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    font-size: 14.4px;
+  }
+  table.exp-table th,
+  table.exp-table td {
+    border: 1px solid #cbd5e1;
+    padding: 5.5px 8px;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 1.32;
+    white-space: nowrap;
+  }
+  table.exp-table thead th {
+    background: #1b4978;
+    color: #ffffff;
+    font-weight: 700;
+    border-color: #3b6b9c;
+    font-size: 13.8px;
+    padding: 5px 7px;
+  }
+  table.exp-table thead tr:nth-child(2) th {
+    background: #275d91;
+    font-size: 13.2px;
+    padding: 4.5px 6px;
+  }
+  table.exp-table th:first-child,
+  table.exp-table td:first-child {
+    text-align: left;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  table.exp-table tbody td {
+    color: #0f172a;
+    font-weight: 600;
+  }
+  table.exp-table tbody tr:nth-child(even) {
+    background: #f1f5f9;
+  }
+  table.exp-table tbody tr:nth-child(odd) {
+    background: #ffffff;
+  }
+  table.exp-table td.exp-zero-hi {
+    color: #b91c1c;
+    font-weight: 800;
+  }
+  table.exp-table td.exp-muted {
+    color: #64748b;
+    font-weight: 500;
+  }
+  table.exp-table tfoot tr {
+    background: #0f2c59;
+    color: #ffffff;
+  }
+  table.exp-table tfoot td {
+    border-color: #1e3a8a;
+    font-weight: 800;
+    font-size: 14.4px;
+    padding: 7px 8px;
+    color: #ffffff;
+  }
+  table.exp-table tfoot td.exp-tot-gold {
+    color: #fde047;
+  }
+
+  .exp-footnote {
+    margin-top: 7px;
+    font-size: 12.8px;
+    color: #1e293b;
+    line-height: 1.46;
+    font-weight: 500;
+  }
+
+  /* Right Rules Column */
+  .exp-rules-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 11px;
+    min-height: 0;
+  }
+  .exp-rule-card {
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .exp-rule-blue {
+    background: #f4f9ff;
+    border: 2px solid #3b82f6;
+  }
+  .exp-rule-red {
+    background: #fff7f7;
+    border: 2px solid #dc2626;
+  }
+  .exp-rule-dark {
+    background: #0f2c59;
+    border: 2px solid #091d3e;
+    color: #ffffff;
+  }
+  .exp-rule-hd {
+    font-size: 16.5px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    line-height: 1.3;
+  }
+  .exp-rule-blue .exp-rule-hd { color: #0f2c59; }
+  .exp-rule-red  .exp-rule-hd { color: #b91c1c; }
+  .exp-rule-dark .exp-rule-hd { color: #fde047; }
+
+  .exp-rule-ul, .exp-rule-ol {
+    padding-left: 22px;
+    font-size: 14.6px;
+    line-height: 1.48;
+  }
+  .exp-rule-ul li, .exp-rule-ol li {
+    margin-bottom: 4.5px;
+  }
+  .exp-rule-ul li:last-child, .exp-rule-ol li:last-child {
+    margin-bottom: 0;
+  }
+  .exp-alert-box {
+    margin-top: 8px;
+    background: #fee2e2;
+    border: 1.5px solid #ef4444;
+    border-radius: 7px;
+    padding: 6px 12px;
+    color: #991b1b;
+    font-size: 14.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* Bottom Footer */
+  .exp-footer {
+    background: #091d3e;
+    color: #e2e8f0;
+    padding: 9px 26px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.68);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
+    backdrop-filter: blur(2px);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    width: 100%;
+    max-width: 1340px;
+    max-height: 90vh;
+    border-radius: 12px;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: popIn 0.16s ease-out;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-header {
+    background: linear-gradient(135deg, #091d3e, #0f2c59);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .modal-title { font-size: 18px; font-weight: 800; color: #fff; }
+  .modal-subtitle { font-size: 13px; color: #bae6fd; margin-top: 2px; }
+  .close-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .close-btn:hover { background: #dc2626; border-color: #dc2626; }
+  .modal-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 12px 20px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+  }
+  .ms-box {
+    background: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+  }
+  .ms-label { font-size: 11.5px; color: #64748b; font-weight: 700; }
+  .ms-val { font-size: 16px; font-weight: 800; color: #0f2c59; margin-top: 2px; }
+  .modal-toolbar {
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 240px;
+    max-width: 460px;
+    padding: 7px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13.5px;
+  }
+  .export-btn {
+    background: #0e7490;
+    color: #fff;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .export-btn:hover { background: #155e75; }
+  .export-btn-green { background: #15803d; }
+  .export-btn-green:hover { background: #166534; }
+  .modal-body { overflow-y: auto; padding: 0 20px 16px 20px; flex: 1; }
+  table.detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.8px;
+    margin-top: 10px;
+  }
+  table.detail-table th {
+    position: sticky;
+    top: 0;
+    background: #1e293b;
+    color: #fff;
+    padding: 9px 8px;
+    text-align: left;
+    font-weight: 700;
+    z-index: 2;
+    line-height: 1.3;
+  }
+  table.detail-table th.col-hire { background: #1e3a8a; text-align: center; }
+  table.detail-table th.col-mat { background: #0f766e; text-align: center; }
+  table.detail-table th.num, table.detail-table td.num { text-align: right; white-space: nowrap; }
+  table.detail-table td { padding: 8px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  table.detail-table td.center { text-align: center; }
+  table.detail-table tbody tr:hover { background: #f8fafc; }
+  .unit-tag {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-bottom: 3px;
+  }
+  .step-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .step-contract { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .step-approve  { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+  .step-announce { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .step-plan     { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .step-other    { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+  .step-empty    { color: #94a3b8; font-weight: 400; }
+  .pct-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .pct-zero { background: #fee2e2; color: #b91c1c; }
+  .pct-low { background: #fef3c7; color: #b45309; }
+  .pct-ok { background: #dcfce7; color: #15803d; }
+
+  /* Settings form */
+  .settings-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .form-group label {
+    display: block;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #0f2c59;
+    margin-bottom: 5px;
+  }
+  .form-input, .form-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13.5px;
+  }
+  .form-help {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .guide-box {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12.8px;
+    line-height: 1.55;
+    color: #0c4a6e;
+  }
+  .guide-box ol {
+    padding-left: 20px;
+    margin-top: 4px;
+  }
+
+  /* Image Preview Modal */
+  .preview-img-wrap {
+    padding: 16px;
+    background: #1e293b;
+    overflow: auto;
+    text-align: center;
+    flex: 1;
+  }
+  .preview-img-wrap img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+    border: 2px solid #fff;
+  }
+
+  @media (max-width: 1200px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .header { flex-direction: column; align-items: flex-start; }
+    .header-badge { text-align: left; width: 100%; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .modal-summary { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Control Bar (Will NOT appear inside exported slide image) -->
+<div class="top-action-bar">
+  <div class="sync-status-wrap">
+    <span class="sync-pill loading" id="syncPill">
+      <span class="sync-dot"></span>
+      <span id="syncText">กำลังดึงข้อมูลล่าสุดจาก Google Sheet...</span>
+    </span>
+    <span id="lastUpdatedMeta" style="font-size:12px;color:#64748b;"></span>
+  </div>
+  <div class="action-buttons">
+    <span class="export-status" id="exportStatus">
+      <span id="exportStatusText"></span>
+      <button class="btn-preview-link" id="btnOpenPreview" style="display:none;" onclick="openPreviewModal()">ดูภาพตัวอย่าง / บันทึกซ้ำ</button>
+    </span>
+    <button class="btn-ctrl btn-ctrl-blue" id="btnRefreshData" onclick="loadLiveData(true)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+      </svg>
+      <span>รีเฟรชข้อมูลล่าสุด</span>
+    </button>
+    <button class="btn-ctrl" onclick="openSettingsModal()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>ตั้งค่า Google Sheet</span>
+    </button>
+    <button class="btn-export-slide" id="btnExportSlide" onclick="exportSlideImage()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+        <polyline points="21 15 16 10 5 21"></polyline>
+      </svg>
+      <span>ส่งออกรูปภาพ 1 หน้า Slide (PNG)</span>
+    </button>
+  </div>
+</div>
+
+<!-- Diagnostic Banner if .xlsx link is not yet saved as native Google Sheet -->
+<div class="xlsx-warning-banner" id="xlsxWarning">
+  <div>
+    <b>หมายเหตุการเชื่อมต่อสด:</b> <span id="xlsxWarningMsg">ไฟล์ต้นทางปัจจุบันเป็นไฟล์ Excel (.xlsx) บน Google Drive ซึ่ง Google ไม่อนุญาตให้เว็บดึงข้อมูลสดโดยตรง — กรุณาเปิดไฟล์ใน Google ชีต แล้วกด <b>ไฟล์ &rarr; บันทึกเป็น Google ชีต</b> พร้อมแชร์เป็น <b>ทุกคนที่มีลิงก์ (ผู้มีสิทธิ์อ่าน)</b> จากนั้นนำลิงก์ใหม่มาวางที่ปุ่มตั้งค่า (ขณะนี้แสดงข้อมูลสำรอง ณ 14 ธันวาคม 2569)</span>
+  </div>
+  <button class="btn-ctrl btn-ctrl-blue" onclick="openSettingsModal()">วางลิงก์ Google ชีตใหม่</button>
+</div>
+
+<!-- Main Slide Area Captured as 16:9 High-Res Image -->
+<div class="slide-container" id="slideCapture">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="emblem" aria-label="กรมชลประทาน">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="29" stroke="#0f2c59" stroke-width="3" fill="#eff6ff"/>
+          <path d="M12 38C18 33 24 43 32 38C40 33 46 43 52 38" stroke="#0e7490" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M14 46C20 41 25 50 32 46C39 41 44 50 50 46" stroke="#1d4ed8" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M32 12L21 29H43L32 12Z" fill="#f59e0b" stroke="#0f2c59" stroke-width="2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="header-sub">สำนักงานชลประทานที่ 11 กรมชลประทาน | ระเบียบวาระที่ 2 : เรื่องเพื่อทราบ</div>
+        <div class="header-title">สรุปผลการบริหารงบประมาณรายจ่าย พ.ศ. 2570 และงบกันไว้เบิกเหลื่อมปี แยกตามหน่วยงานและข้อกำหนดเร่งรัด</div>
+      </div>
+    </div>
+    <div class="header-badge">
+      <strong>วาระ 2.2 แนวทางเร่งรัดการเบิกจ่ายและใช้จ่ายงบประมาณ</strong>
+      อ้างอิง: กผง 04/6632/2569, กค 0412.4/ว764, นร 0702/ว29<br>
+      จัดทำโดย: ส่วนแผนงาน ฝ่ายติดตามและประเมินผล สชป.11
+    </div>
+  </div>
+
+  <!-- 5 Dynamic KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-navy clickable" onclick="openModal('ALL', 'PRB_ALL')" title="คลิกเพื่อดูรายการงานงบ พ.ร.บ. (2570) ทั้งหมด">
+      <div class="kpi-label">งบประมาณรายจ่ายประจำปี (พ.ร.บ.) (2570)</div>
+      <div class="kpi-value" id="kpiPrbVal">-</div>
+      <div class="kpi-sub" id="kpiPrbSub">-</div>
+    </div>
+    <div class="kpi-card kpi-teal clickable" onclick="openModal('ALL', 'PRB_LT10')" title="คลิกเพื่อดูรายการงานปีเดียว < 10 ล้านบาท">
+      <div class="kpi-label">พ.ร.บ. 2570 งานปีเดียว &lt; 10 ลบ.</div>
+      <div class="kpi-value" id="kpiLt10Val">-</div>
+      <div class="kpi-sub" id="kpiLt10Sub">-</div>
+    </div>
+    <div class="kpi-card kpi-amber clickable" onclick="openModal('ALL', 'PRB_GE10')" title="คลิกเพื่อดูรายการงานปีเดียว >= 10 ล้านบาท">
+      <div class="kpi-label">พ.ร.บ. 2570 งานปีเดียว &ge; 10 ลบ.</div>
+      <div class="kpi-value" id="kpiGe10Val">-</div>
+      <div class="kpi-sub" id="kpiGe10Sub">-</div>
+    </div>
+    <div class="kpi-card kpi-red clickable" onclick="openModal('ALL', 'KAN_ALL')" title="คลิกเพื่อดูรายการงบ พ.ร.บ. กันเหลื่อมปีทั้งหมด">
+      <div class="kpi-label">งบ พ.ร.บ. ที่กันไว้เบิกเหลื่อมปี (2570)</div>
+      <div class="kpi-value" id="kpiKanVal">-</div>
+      <div class="kpi-sub" id="kpiKanSub">-</div>
+    </div>
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-label">เป้าหมายเบิกจ่ายรวม ปี 2570</div>
+      <div class="kpi-value">ลงทุน 75% | ภาพรวม 93%</div>
+      <div class="kpi-sub">Q1: 39% | Q2: 58% | Q3: 80% | Q4: 93%</div>
+    </div>
+  </div>
+
+  <!-- Section Bar -->
+  <div class="hint-bar">
+    <span>ตารางสรุปผลการบริหารงบประมาณแยกตามหน่วยงาน (จากคอลัมน์ "ชื่อหน่วยงานระดับโครงการ" และ "แหล่งที่มาของงบประมาณ")</span>
+    <span class="hint-pill no-export">คลิกที่ตัวเลขจำนวนงานในตาราง หรือการ์ดด้านบน เพื่อแสดงชื่องาน สถานะจัดซื้อจัดจ้าง (งานจ้างเหมา AE / ซื้อวัสดุ AS) วงเงินงบ จัดสรร และเบิกจ่าย</span>
+  </div>
+
+  <!-- Main 2-column content -->
+  <div class="main-grid">
+    <!-- Left Table Panel -->
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="summary-table" id="mainTable">
+          <thead>
+            <tr>
+              <th rowspan="2">ชื่อหน่วยงานระดับโครงการ<br><span style="font-weight:400;font-size:11px;color:#dbeafe;">(คป. = โครงการชลประทาน / คบ. = โครงการส่งน้ำและบำรุงรักษา)</span></th>
+              <th colspan="2" class="grp-lt10">งบประมาณรายจ่ายประจำปี (พ.ร.บ.) (2570)<br>งานปีเดียว วงเงินต่ำกว่า 10 ล้านบาท</th>
+              <th colspan="2" class="grp-ge10">งบประมาณรายจ่ายประจำปี (พ.ร.บ.) (2570)<br>งานปีเดียว วงเงิน 10 ล้านบาทขึ้นไป</th>
+              <th colspan="2" class="grp-kan">งบ พ.ร.บ. ที่กันไว้เบิกเหลื่อมปี (2570)<br>[กันเหลื่อม]</th>
+            </tr>
+            <tr>
+              <th>รวม (งาน / ลบ.)</th>
+              <th>ยังไม่เบิก (งาน)</th>
+              <th>รวม (งาน / ลบ.)</th>
+              <th>ยังไม่เบิก (งาน)</th>
+              <th>ทั้งหมด (งาน / ลบ.)</th>
+              <th>เบิกจ่าย &lt; 50% (งาน / ลบ.)</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+          <tfoot id="tableFoot"></tfoot>
+        </table>
+      </div>
+      <div class="footnote" id="tableFootnote"></div>
+    </div>
+
+    <!-- Right Rules Panel -->
+    <div class="panel">
+      <div class="panel-header rules-header">
+        <span>ข้อกำหนดและมาตรการเร่งรัดอย่างเคร่งครัด (อ้างอิงกรมชลประทาน / กรมบัญชีกลาง / สำนักงบประมาณ)</span>
+      </div>
+      <div class="rules-body">
+        <div class="rule-box box-blue">
+          <div class="rule-box-title">1. งบประมาณรายจ่ายประจำปี (พ.ร.บ.) (2570) [งานปีเดียว] (ห้ามกันเหลื่อมปี)</div>
+          <ul class="rule-list">
+            <li><b>เร่งรัดก่อหนี้ผูกพัน ลงนามในสัญญา และสร้าง PO</b> ในระบบ New GFMIS Thai ให้แล้วเสร็จภายใน <b>31 ธ.ค. 2569</b></li>
+            <li><b>วงเงินต่ำกว่า 10 ล้านบาท</b> (ยังไม่มีเบิก <button class="inline-badge" id="badgeLt10Zero" onclick="openModal('ALL', 'PRB_LT10_ZERO')">-</button>): เร่งเบิกจ่ายให้แล้วเสร็จภายใน <b>31 ธ.ค. 2569</b> (ไตรมาส 1)</li>
+            <li><b>วงเงิน 10 ล้านบาทขึ้นไป</b> (ยังไม่มีเบิก <button class="inline-badge" id="badgeGe10Zero" onclick="openModal('ALL', 'PRB_GE10_ZERO')">-</button>): เร่งรัดเบิกจ่าย (Front Load) <b>ไม่น้อยกว่าร้อยละ 30 ภายใน 31 ธ.ค. 2569</b> และแล้วเสร็จทุกรายการภายในสิ้นปีงบประมาณ 2570</li>
+            <li><b>ข้อห้ามเด็ดขาด:</b> งานปีเดียว<b>ต้องไม่มีกันเหลื่อมปีถัดไป</b> (กรมชลประทานไม่อนุมัติให้เสนอกันงบไว้เบิกเหลื่อมปี)</li>
+            <li><b>มาตรการลงโทษ:</b> หากก่อหนี้ผูกพันไม่ทัน 31 มี.ค. 2570 สำนักงบประมาณจะนำไปจัดทำร่าง พ.ร.บ. โอนงบประมาณรายจ่าย</li>
+          </ul>
+          <div class="alert-strip">หากก่อหนี้ผูกพันไม่ทัน 31 มี.ค. 2570 รายการดังกล่าวจะถูกนำไปโอนงบประมาณรายจ่ายคืน!</div>
+        </div>
+
+        <div class="rule-box box-red">
+          <div class="rule-box-title">2. งบ พ.ร.บ. ที่กันไว้เบิกเหลื่อมปี (2570) [กันเหลื่อม] (งานที่เบิกจ่ายไม่ถึง 50%)</div>
+          <ul class="rule-list">
+            <li>เร่งรัดก่อหนี้ผูกพันรายการเงินกันที่อยู่ระหว่างจัดซื้อจัดจ้าง/สำรองเงิน CX และ<b>สร้าง PO ในระบบ New GFMIS Thai ภายใน 31 ธ.ค. 2569</b></li>
+            <li><b>งานกันเหลื่อมที่เบิกจ่ายไม่ถึงร้อยละ 50</b> (รวม <button class="inline-badge" id="badgeKanLt50" onclick="openModal('ALL', 'KAN_LT50')">-</button>): <b>เร่งรัดให้ต้องเบิกจ่ายให้แล้วเสร็จภายใน มี.ค. 2570</b></li>
+            <li><b>ย้ำมาตรการเด็ดขาด:</b> <b>ต้องสร้าง PO ในระบบ New GFMIS Thai หากไม่มี PO กระทรวงการคลังจะไม่อนุมัติขยายเวลาเบิกจ่ายต่อ (งบพับไปทันที)</b></li>
+          </ul>
+        </div>
+
+        <div class="rule-box box-dark">
+          <div class="rule-box-title">ข้อสั่งการเร่งด่วนสำหรับผู้บริหาร / ผอ.โครงการ ทุกหน่วยงาน สชป.11</div>
+          <ol class="rule-list" style="color:#f1f5f9;">
+            <li>เร่งรัดพัสดุ ลงนามในสัญญา และจัดทำ <b>PO ในระบบ New GFMIS Thai</b> ทันที</li>
+            <li>ติดตามงานปีเดียว พ.ร.บ. 70 ที่ยังไม่มีเบิก (รวม <button class="inline-badge" id="badge1YrZero" onclick="openModal('ALL', 'PRB_1YR_ZERO')">-</button>: <span id="txt1YrZeroSplit">-</span>) ให้เบิกจ่ายตามเกณฑ์</li>
+            <li>ติดตามงานกันเหลื่อมที่เบิกจ่าย &lt; 50% (<button class="inline-badge" id="badgeKanLt50Short" onclick="openModal('ALL', 'KAN_LT50')">-</button>) ให้เบิกจ่ายแล้วเสร็จภายใน <b>มี.ค. 2570</b> และห้ามขาด PO เด็ดขาด</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span id="footerLeft">รายงานการประชุมสำนักงานชลประทานที่ 11 | ข้อมูลระบบติดตาม ณ วันที่ 14 ธันวาคม 2569</span>
+    <span>จัดทำโดย ส่วนแผนงาน ฝ่ายติดตามและประเมินผล สำนักงานชลประทานที่ 11</span>
+  </div>
+</div>
+
+<!-- Drill-Down Modal -->
+<div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle">รายละเอียดโครงการ</div>
+        <div class="modal-subtitle" id="modalSubtitle">-</div>
+      </div>
+      <button class="close-btn" onclick="closeModal()" title="ปิดหน้าต่าง (Esc)">&times;</button>
+    </div>
+    <div class="modal-summary" id="modalSummary"></div>
+    <div class="modal-toolbar">
+      <input type="text" class="search-input" id="modalSearch" placeholder="ค้นหาชื่องาน, หน่วยงาน หรือขั้นตอนงานจ้างเหมา (AE) / ซื้อวัสดุ (AS)..." oninput="renderModalRows()">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="export-btn export-btn-green" id="btnExportModalImg" onclick="exportModalImage()">ส่งออกรายการนี้เป็นรูป (PNG)</button>
+        <button class="export-btn" onclick="exportModalCSV()">ส่งออกรายการนี้ (CSV)</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalCaptureArea">
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th style="width:48px;text-align:center;">ลำดับ</th>
+            <th>ชื่องาน / รายการประมาณการ</th>
+            <th class="col-hire" style="width:148px;">จัดซื้อ-จัดจ้าง<br>งานจ้างเหมา (ช่อง AE)</th>
+            <th class="col-mat" style="width:148px;">จัดซื้อ-จัดจ้าง<br>ซื้อวัสดุ (ช่อง AS)</th>
+            <th class="num" style="width:130px;">วงเงินงบ (บาท)</th>
+            <th class="num" style="width:135px;">วงเงินจัดสรร (บาท)</th>
+            <th class="num" style="width:130px;">วงเงินเบิกจ่าย (บาท)</th>
+            <th class="num" style="width:85px;">เบิกจ่าย (%)</th>
+          </tr>
+        </thead>
+        <tbody id="modalTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal (Configure Live Google Sheet / Apps Script URL) -->
+<div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettingsModal()">
+  <div class="modal-card" style="max-width:740px;">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">ตั้งค่าแหล่งข้อมูล Google Sheet (อัปเดตอัตโนมัติ)</div>
+        <div class="modal-subtitle">รองรับทั้งลิงก์ Google Sheets โดยตรง และลิงก์ Google Apps Script Web App</div>
+      </div>
+      <button class="close-btn" onclick="closeSettingsModal()" title="ปิดหน้าต่าง (Esc)">&times;</button>
+    </div>
+    <div class="settings-body">
+      <div class="guide-box">
+        <b>รองรับการเชื่อมต่อ 2 รูปแบบ:</b>
+        <ol>
+          <li><b>เชื่อมตรงผ่านลิงก์ Google Sheet (ค่าเริ่มต้นปัจจุบัน):</b> ใช้ได้ทันทีเมื่อไฟล์เปิดแชร์เป็น <b>ทุกคนที่มีลิงก์ (ผู้มีสิทธิ์อ่าน)</b></li>
+          <li><b>เชื่อมผ่าน Google Apps Script Web App (ไม่ต้องเปิดแชร์ชีตสาธารณะ):</b> วางลิงก์ที่ลงท้ายด้วย <code>/exec</code> จาก Apps Script ในช่องด้านล่าง แล้วปิดแชร์สาธารณะของไฟล์ Google Sheet ได้เลย</li>
+        </ol>
+      </div>
+      <div class="form-group">
+        <label for="cfgUrl">ลิงก์ Google Sheet (หรือ Google Apps Script Web App URL)</label>
+        <input type="text" class="form-input" id="cfgUrl" placeholder="https://docs.google.com/spreadsheets/d/.../edit">
+        <div class="form-help">สามารถวางได้ทั้งลิงก์เต็มของ Google Sheet, รหัส Sheet ID หรือลิงก์ Web App (<code>https://script.google.com/macros/s/.../exec</code>)</div>
+      </div>
+      <div class="form-group">
+        <label for="cfgSheetName">ชื่อแท็บชีต (เว้นว่างไว้เพื่อดึงจากแท็บแรกอัตโนมัติ)</label>
+        <input type="text" class="form-input" id="cfgSheetName" placeholder="เช่น My Sheet (เว้นว่าง = แท็บแรก)">
+      </div>
+      <div class="form-group">
+        <label for="cfgAutoRefresh">อัปเดตข้อมูลอัตโนมัติ (Auto-Refresh)</label>
+        <select class="form-select" id="cfgAutoRefresh">
+          <option value="0">ปิด (กดปุ่มรีเฟรชเองหรือรีเฟรชหน้าเว็บ)</option>
+          <option value="60">ทุก 1 นาที</option>
+          <option value="300">ทุก 5 นาที (แนะนำสำหรับเปิดค้างในห้องประชุม)</option>
+          <option value="900">ทุก 15 นาที</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:4px;">
+        <button class="btn-ctrl" onclick="resetSettings()">คืนค่าเริ่มต้น</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-ctrl" onclick="closeSettingsModal()">ยกเลิก</button>
+          <button class="btn-export-slide" style="padding:7px 16px;" onclick="saveSettingsAndReload()">บันทึกและดึงข้อมูลทันที</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Exported Image Preview Modal -->
+<div class="modal-backdrop" id="previewModal" onclick="if(event.target===this) closePreviewModal()">
+  <div class="modal-card" style="max-width:1260px;">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">ตัวอย่างรูปภาพที่ส่งออก (1 หน้า Slide ความละเอียดสูง)</div>
+        <div class="modal-subtitle">ความละเอียดสูงสำหรับส่งผ่านแชทออนไลน์ (LINE / Messenger / Teams) — หากเปิดบนมือถือสามารถแตะค้างที่รูปเพื่อบันทึกได้ทันที</div>
+      </div>
+      <button class="close-btn" onclick="closePreviewModal()" title="ปิดหน้าต่าง (Esc)">&times;</button>
+    </div>
+    <div class="modal-toolbar">
+      <span style="font-size:13px;color:#334155;font-weight:600;" id="previewDimensions">พร้อมดาวน์โหลดเป็นไฟล์ PNG</span>
+      <button class="btn-export-slide" style="padding:6px 14px;font-size:13.5px;" onclick="downloadLastImage()">ดาวน์โหลดไฟล์ PNG อีกครั้ง</button>
+    </div>
+    <div class="preview-img-wrap">
+      <img id="previewImgTag" alt="ตัวอย่างสไลด์สรุปผลงบประมาณ สชป.11">
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// จุดตั้งค่าลิงก์เริ่มต้น (หากแปลงเป็น Google ชีตแท้แล้ว สามารถแก้ลิงก์ตรงนี้ได้เลย)
+// =====================================================================
+const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbwPyZF2LVK2NLw1HVOBIDKZ8LCOZOX5s7TJxiIsmhS_gJ9SoigZb8xZ5beClL6iN-YC/exec";
+const DEFAULT_SHEET_TAB = "My Sheet"; // ชื่อแท็บใน Google Sheet (เว้นว่าง = ดึงจากแท็บแรกอัตโนมัติ)
+const DEFAULT_AUTO_REFRESH_SEC = 0; // 0 = ปิด, 300 = ทุก 5 นาที
+
+const STORAGE_KEY = 'rid11_budget_2570_sheet_cfg_v3';
+
+// รายชื่อหน่วยงานหลัก 17 หน่วยงานตามลำดับมาตรฐาน สชป.11
+const BASE_UNITS = [
+  "ส่วนบริหารจัดการน้ำและบำรุงรักษา สำนักงานชลประทานที่ 11",
+  "ส่วนวิศวกรรมบริหาร สำนักงานชลประทานที่ 11",
+  "ส่วนเครื่องจักรกล สำนักงานชลประทานที่ 11",
+  "ส่วนแผนงาน สำนักงานชลประทานที่ 11",
+  "คส.ชป.11",
+  "คป.นนทบุรี",
+  "คป.ปทุมธานี",
+  "คป.สมุทรปราการ",
+  "คป.สมุทรสาคร",
+  "คบ.รังสิตเหนือ",
+  "คบ.รังสิตใต้",
+  "คบ.พระยาบรรลือ",
+  "คบ.พระพิมล",
+  "คบ.ภาษีเจริญ",
+  "คบ.พระองค์ไชยานุชิต",
+  "คบ.ชลหารพิจิตร",
+  "คบ.เจ้าเจ็ดบางยี่หน",
+  "สำนักงานชลประทานที่ 11"
+];
+
+const SOURCES = ["งบประมาณรายจ่ายประจำปี (พ.ร.บ.) (2570)", "งบ พ.ร.บ. ที่กันไว้เบิกเหลื่อมปี (2570)", "งบกลาง ที่กันไว้เบิกเหลื่อมปี (2570)", "เงินทุนหมุนเวียนเพื่อการชลประทาน (2570)"];
+const BTYPES = ["งานปีเดียว", "งานต่อเนื่องเดิม", "งานต่อเนื่องใหม่"];
+
+// ข้อมูลสำรอง (Snapshot จากไฟล์ ReportMeeting3-69.xlsx ณ วันที่ 14 ธันวาคม 2569)
+// ใช้แสดงผลทันทีขณะรอโหลด หรือเมื่อไฟล์ต้นทางยังไม่ได้แปลงเป็น Google ชีตแท้ / ไม่มีอินเทอร์เน็ต
+const FALLBACK_UNITS = ["ส่วนบริหารจัดการน้ำและบำรุงรักษา สำนักงานชลประทานที่ 11", "ส่วนวิศวกรรมบริหาร สำนักงานชลประทานที่ 11", "ส่วนเครื่องจักรกล สำนักงานชลประทานที่ 11", "ส่วนแผนงาน สำนักงานชลประทานที่ 11", "คส.ชป.11", "คป.นนทบุรี", "คป.ปทุมธานี", "คป.สมุทรปราการ", "คป.สมุทรสาคร", "คบ.รังสิตเหนือ", "คบ.รังสิตใต้", "คบ.พระยาบรรลือ", "คบ.พระพิมล", "คบ.ภาษีเจริญ", "คบ.พระองค์ไชยานุชิต", "คบ.ชลหารพิจิตร", "คบ.เจ้าเจ็ดบางยี่หน", "สำนักงานชลประทานที่ 11"];
+const FALLBACK_PROJECTS = [[0,0,0,"(1.2421) บริหารจัดการน้ำในเขตโครงการ สำนักงานชลประทานที่ 11 ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 3654 ]",2500000.0,2500000.0,110820.0,4.43,"-","ทำข้อผูกพัน (สัญญา)"],[1,0,0,"(23) ค่าศึกษา สำรวจ ออกแบบ งานชลประทาน สำนักงานชลประทานที่ 11 จังหวัดนนทบุรี - [ 902 ]",13959200.0,9511800.0,897837.35,9.44,"-","อนุมัติรับราคา"],[2,0,0,"(2) ซ่อมใหญ่เครื่องสูบน้ำ สำนักงานชลประทานที่ 11 ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี จำนวน 14 เครื่อง - [ 711 ]",25000000.0,24995000.0,0.0,0.0,"ทำข้อผูกพัน (สัญญา)","-"],[2,0,0,"(1.14) ซ่อมแซมระบบสื่อสารและสารสนเทศ สำนักงานชลประทานที่ 11 ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 258 ]",548000.0,548000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[2,0,0,"(1.252) กำจัดวัชพืชคลองบางขนาก ปริมาณ 23,500 ตัน ด้วยเครื่องจักร โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางน้ำเปรี้ยว อำเภอบางน้ำเปรี้ยว จังหวัดฉะเชิงเทรา - [ 1485 ]",767000.0,767000.0,507856.05,66.21,"-","ทำข้อผูกพัน (สัญญา)"],[3,0,0,"(1.109) ปรับปรุงระบบระบายน้ำพื้นที่สวนเกษตร แขวงสวนจิตรลดา เขตดุสิต กรุงเทพมหานคร - [ 1342 ]",9286000.0,9286000.0,0.0,0.0,"ประกาศการจัดซื้อจัดจ้าง","-"],[3,0,0,"(1.108) ปรับปรุงระบบระบายน้ำพื้นที่สวนเกษตร แขวงปทุมวัน เขตปทุมวัน กรุงเทพมหานคร - [ 1341 ]",2342000.0,2342000.0,0.0,0.0,"ประกาศการจัดซื้อจัดจ้าง","-"],[17,3,0,"รถโดยสารขนาด 12 ที่นั่ง (ดีเซล) ปริมาตรกระบอกสูบไม่ต่ำกว่า 2,400 ซีซี หรือกำลังเครื่องยนต์สูงสุดไม่ต่ำกว่า 90 กิโลวัตต์ - (692)",1369000.0,1369000.0,0.0,0.0,"-","-"],[17,3,0,"กล้องโทรทัศน์วงจรปิด ชนิดเครือข่าย แบบมุมมองคงที่ สำหรับติดตั้งภายนอกสำนักงาน - (691)",17100.0,17100.0,0.0,0.0,"-","-"],[17,3,0,"กล้องโทรทัศน์วงจรปิด ชนิดเครือข่าย แบบมุมมองคงที่ สำหรับติดตั้งภายในสำนักงาน - (690)",9000.0,9000.0,0.0,0.0,"-","-"],[17,3,0,"อุปกรณ์บันทึกภาพผ่านเครือข่าย (Network Video Recorder) แบบ 16 ช่อง - (689)",57000.0,57000.0,0.0,0.0,"-","-"],[17,3,0,"สแกนเนอร์ สำหรับงานเก็บเอกสารระดับศูนย์บริการ แบบที่ 2 - (688)",23000.0,23000.0,0.0,0.0,"-","-"],[17,3,0,"สแกนเนอร์ สำหรับงานเก็บเอกสารระดับศูนย์บริการ แบบที่ 3 - (687)",33000.0,33000.0,0.0,0.0,"-","-"],[17,3,0,"เครื่อง Scanner สำหรับกระดาษขนาด A3 - (686)",117000.0,117000.0,0.0,0.0,"-","-"],[17,3,0,"เครื่อง Plotter Scanner สี ระบบ Multifunction ขนาด A0 - (685)",490000.0,490000.0,0.0,0.0,"-","-"],[17,3,0,"เครื่องพิมพ์ แบบฉีดหมึก พร้อมติดตั้งถังหมึกพิมพ์ (Ink Tank Printer) - (684)",4100.0,4100.0,0.0,0.0,"-","-"],[17,3,0,"เครื่องพิมพ์ แบบฉีดหมึก (Inkjet Printer) สำหรับกระดาษขนาด A3 - (683)",8000.0,8000.0,0.0,0.0,"-","-"],[17,3,0,"เครื่องพิมพ์ Multifunction แบบฉีดหมึกพร้อมติดตั้งถังหมึกพิมพ์ (Ink Tank Printer) - (682)",8000.0,8000.0,0.0,0.0,"-","-"],[17,3,0,"เครื่องพิมพ์ Multifunction แบบฉีดหมึกพร้อมติดตั้งถังหมึกพิมพ์ (Ink Tank Printer) สำหรับกระดาษขนาด A3 - (681)",29000.0,29000.0,0.0,0.0,"-","-"],[17,3,0,"เครื่องพิมพ์ Multifunction เลเซอร์ หรือ LED สี - (680)",16000.0,16000.0,0.0,0.0,"-","-"],[17,3,0,"เครื่องพิมพ์ เลเซอร์ หรือ LED สี ชนิด Network แบบที่ 2 (31 หน้า/นาที) - (679)",25000.0,25000.0,0.0,0.0,"-","-"],[17,3,0,"เครื่องพิมพ์ เลเซอร์ หรือ LED สี สำหรับกระดาษขนาด A3 - (678)",159000.0,159000.0,0.0,0.0,"-","-"],[17,3,0,"อุปกรณ์สำหรับจัดเก็บข้อมูลแบบ NAS - (677)",210000.0,210000.0,0.0,0.0,"-","-"],[17,3,0,"เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 2 พร้อมชุดโปรแกรมระบบปฏิบัติการ - (676)",41500.0,41500.0,0.0,0.0,"-","-"],[4,1,0,"(5) ปรับปรุงพื้นที่ อาคารที่ทำการ บ้านพัก กรมชลประทาน ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 538 ]",6348499.9,6348499.9,1379559.11,21.73,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"(1.223) ซ่อมแซมอาคารสำนักงานชลประทานที่ 11 ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 227 ]",3506509.7,3506509.7,1084593.05,30.93,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"(282) ปรับปรุงช่องลัดท่าคา ตำบลสามพราน อำเภอสามพราน จังหวัดนครปฐม - [ 9477 ]",87870596.41,87870596.41,20538970.33,23.37,"ทำข้อผูกพัน (สัญญา)","-"],[4,1,0,"(205) ปรับปรุงคันกั้นน้ำจากอาคารปลายคลองถึงคลองพระยาบรรลือ (ฝั่งซ้ายเพิ่มเติม) ตำบลหลักชัย อำเภอลาดบัวหลวง จังหวัดพระนครศรีอยุธยา - [ 9400 ]",792922.61,792922.61,784617.75,98.95,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"(200) ปรับปรุงพื้นที่บริเวณคลองบางนางจีน ตำบลบางขะแยง อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 9395 ]",18826769.55,18826769.55,248032.95,1.32,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"(199) ปรับปรุงพื้นที่บริเวณคลองยายยุ้ย ตำบลบางขะแยง อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 9394 ]",16832825.1,16832825.1,2369744.05,14.08,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"(193) ปรับปรุงพื้นที่บริเวณด้านทิศเหนือภายในกรมชลประทานปากเกร็ด ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 9388 ]",7042720.09,7042720.09,2885075.35,40.97,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"(187) งานปรับปรุงพื้นที่บริเวณแก้มลิงคลองเปรมประชากร และระบบหมุนเวียนน้ำ พร้อมอาคารประกอบ (ระยะที่ 2) (เพิ่มเติม) แขวงดุสิต เขตดุสิต กรุงเทพมหานคร - [ 9382 ]",14239715.75,14239715.75,7675692.37,53.9,"ทำข้อผูกพัน (สัญญา)","-"],[4,1,0,"(186) ปรับปรุงพื้นที่บริเวณคลองทวีวัฒนา แขวงทวีวัฒนา เขตทวีวัฒนา กรุงเทพมหานคร - [ 9381 ]",1903183.86,1903183.86,1405717.35,73.86,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"(1.3161) ซ่อมแซมกำแพงป้องกันตลิ่งริมแม่น้ำเจ้าพระยา จากอาคารบังคับน้ำคลองบ้านผู้ใหญ่ปัญญา ถึงอาคารบังคับน้ำคลองวัดเชิงเลน 2 ความยาว 590 เมตร โครงการชลประทานนนทบุรี ตำบลท่าอิฐ อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 5172 ]",773587.9,773587.9,773587.9,100.0,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"(147) ปรับปรุงคันคลองพระยาบรรลือ และ ผิวจราจรในเขตพื้นที่ อำเภอบางไทร - ลาดบัวหลวง จังหวัดพระนครศรีอยุธยา ถึง อำเภอสองพี่น้อง จังหวัดสุพรรณบุรี - [ 10529 ]",44297666.19,44297666.19,3526957.85,7.96,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"(146) กำแพงป้องกันการกัดเซาะท้ายประตูระบายน้ำและสถานีสูบน้ำคลองบ้านเจ้าขาว ตำบลตะค่า อำเภอบางปลาม้า จังหวัดสุพรรณบุรี - [ 10528 ]",7402722.22,7402722.22,2053458.68,27.74,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"(41) ปรับปรุงประตูระบายน้ำกลางคลองบางใหญ่ พร้อมอาคารประกอบ ตำบลบางแม่นาง อำเภอบางใหญ่ จังหวัดนนทบุรี - [ 10423 ]",63838290.7,63838290.7,3025307.65,4.74,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"(2) ปรับปรุงเขื่อนป้องกันตลิ่งเขาดินวนา(เดิม) และอาคารประกอบ (ระยะที่ 2) แขวงดุสิต เขตดุสิต กรุงเทพมหานคร - [ 10384 ]",16605509.53,16605509.53,14637451.99,88.15,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"ทำนบกั้นน้ำ (ชั่วคราว) บริเวณปากคลองบางกรวย ตำบลบางกรวย อำเภอบางกรวย จังหวัดนนทบุรี",5000000.0,5000000.0,16266.85,0.33,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"กำแพงป้องกันตลิ่งปากคลอง คลองหน้าไม้ฝั่งซ้าย ตำบลหน้าไม้ อำเภอลาดหลุมแก้ว จังหวัดปทุมธานี (รายการโอนเปลี่ยนแปลง) - [ 10929 ]",8885717.15,8885717.15,26581.95,0.3,"-","ทำข้อผูกพัน (สัญญา)"],[4,1,0,"อาคารบังคับน้ำคลองบางหลวง ตำบลบ้านม้า อำเภอบางไทร จังหวัดพระนครศรีอยุธยา (รายการโอนเปลี่ยนแปลง) - [ 10872 ]",9590136.95,9590136.95,30946.3,0.32,"-","ทำข้อผูกพัน (สัญญา)"],[4,0,0,"(1.5) สร้างสถานีบริการน้ำมันประเภท ค ลักษณะที่ 2 ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 5 ]",2360000.0,2360000.0,142503.35,6.04,"-","ทำข้อผูกพัน (สัญญา)"],[4,0,0,"(405) ปรับปรุงพื้นที่บริเวณแก้มลิงคลองเปรมประชากรและระบบหมุนเวียนน้ำพร้อมอาคารประกอบ (ระยะที่ 3) (เพิ่มเติม) แขวงดุสิต เขตดุสิต กรุงเทพมหานคร - [ 4473 ]",30000000.0,0.0,0.0,0.0,"อนุมัติแผน","-"],[4,0,0,"(67) ปรับปรุงคันกั้นน้ำและระบบระบายน้ำคลองยายยุ้ย ตำบลบางขะแยง อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 4136 ]",24145000.0,24145000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[4,0,0,"(65) อาคารป้องกันตลิ่งคลองครูโนรี ตำบลสามพราน อำเภอสามพราน จังหวัดนครปฐม - [ 4134 ]",16200000.0,16200000.0,180614.9,1.11,"-","ทำข้อผูกพัน (สัญญา)"],[4,0,0,"(64) ปรับปรุงพื้นที่บริเวณคลองบางนางจีน ตำบลบางขะแยง อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 4133 ]",60000000.0,60000000.0,25680.0,0.04,"-","ทำข้อผูกพัน (สัญญา)"],[4,0,0,"(63) ปรับปรุงพื้นที่บริเวณคลองยายยุ้ย ตำบลบางขะแยง อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 4132 ]",62000000.0,62000000.0,1488938.0,2.4,"-","ทำข้อผูกพัน (สัญญา)"],[4,0,0,"(62) ปรับปรุงพื้นที่บริเวณด้านทิศเหนือภายในกรมชลประทานปากเกร็ด ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 4131 ]",30148000.0,30148000.0,773682.58,2.57,"-","ทำข้อผูกพัน (สัญญา)"],[4,0,0,"(61) ปรับปรุงพื้นที่บริเวณคลองทวีวัฒนา แขวงทวีวัฒนา เขตทวีวัฒนา กรุงเทพมหานคร - [ 4130 ]",20090000.0,20090000.0,369412.2,1.84,"-","ทำข้อผูกพัน (สัญญา)"],[4,3,0,"เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 1 พร้อมชุดโปรแกรมระบบปฏิบัติการ - (697)",31500.0,31500.0,0.0,0.0,"-","-"],[5,0,0,"(1.175) ซ่อมแซมระบบระบายน้ำบริเวณที่ทำการโครงการ โครงการชลประทานนนทบุรี ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 175 ]",450000.0,450000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.260) กำจัดวัชพืชโดยเครื่องจักร คลองบางตลาด ปริมาณ 5,450 ตัน โครงการชลประทานนนทบุรี ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 1493 ]",214000.0,214000.0,0.0,0.0,"-","อนุมัติรับราคา"],[5,0,0,"(1.259) กำจัดวัชพืชด้วยแรงคนบริเวณประตูระบายน้ำ ปริมาณ 300 ไร่ โครงการชลประทานนนทบุรี ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 1492 ]",974000.0,974000.0,241574.85,24.8,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.1714) ซ่อมแซมแผ่นระดับน้ำตามอาคารชลประทาน จำนวน 20 แห่ง โครงการชลประทานนนทบุรี ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 2947 ]",480000.0,480000.0,378865.55,78.93,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.1713) ซ่อมแซมปรับสภาพท้องคลองบริเวณประตูระบายน้ำในเขตอำเภอเมืองนนทบุรี จำนวน 7 แห่ง โครงการชลประทานนนทบุรี ตำบลไทรม้า อำเภอเมืองนนทบุรี จังหวัดนนทบุรี - [ 2946 ]",641000.0,641000.0,136443.4,21.29,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.1712) ซ่อมแซมปรับสภาพท้องคลองบริเวณประตูระบายน้ำในเขตอำเภอปากเกร็ด จำนวน 10 แห่ง โครงการชลประทานนนทบุรี ตำบลบางตะไนย์ อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 2945 ]",954000.0,954000.0,145773.4,15.28,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.1711) ซ่อมแซมปรับสภาพท้องคลองบริเวณประตูระบายน้ำในเขตอำเภอบางใหญ่ จำนวน 10 แห่ง โครงการชลประทานนนทบุรี ตำบลบางเลน อำเภอบางใหญ่ จังหวัดนนทบุรี - [ 2944 ]",615000.0,615000.0,151938.4,24.71,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.1709) ซ่อมแซมประตูระบายน้ำคลองบางวัด โครงการชลประทานนนทบุรี ตำบลบางพลับ อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 2942 ]",820000.0,820000.0,589298.64,71.87,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.1708) ซ่อมแซมประตูระบายน้ำคลองบางตะไนย์ โครงการชลประทานนนทบุรี ตำบลบางตะไนย์ อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 2941 ]",1700000.0,1700000.0,1201740.82,70.69,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.1707) ซ่อมแซมประตูระบายน้ำคลองไทร โครงการชลประทานนนทบุรี ตำบลคลองข่อย อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 2940 ]",1800000.0,840000.0,598735.24,71.28,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.1697) ซ่อมแซมบำรุงรักษาระบบชลประทาน ตามข้อเสนอของเกษตรผู้ใช้น้ำชลประทาน โครงการชลประทานนนทบุรี ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 2930 ]",1000000.0,0.0,0.0,0.0,"-","อนุมัติแผน"],[5,0,0,"(1.1688) ซ่อมแซมบานระบาย อาคารบังคับน้ำคูฟาห์ โครงการชลประทานนนทบุรี ตำบลท่าอิฐ อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 2921 ]",124000.0,124000.0,23762.7,19.16,"-","อนุมัติรับราคา"],[5,0,0,"(1.1687) ซ่อมแซมบานระบาย อาคารบังคับน้ำคลองยายจ่าง โครงการชลประทานนนทบุรี ตำบลบางสีทอง อำเภอบางกรวย จังหวัดนนทบุรี - [ 2920 ]",250000.0,250000.0,38147.55,15.26,"-","อนุมัติรับราคา"],[5,0,0,"(1.1686) ซ่อมแซมบานระบาย ท่อระบายน้ำคลองวัดรวก โครงการชลประทานนนทบุรี ตำบลบางสีทอง อำเภอบางกรวย จังหวัดนนทบุรี - [ 2919 ]",250000.0,250000.0,38147.55,15.26,"-","อนุมัติรับราคา"],[5,0,0,"(1.1685) ซ่อมแซมบานระบาย ท่อระบายน้ำคลองนายเวก โครงการชลประทานนนทบุรี ตำบลไทรม้า อำเภอเมืองนนทบุรี จังหวัดนนทบุรี - [ 2918 ]",250000.0,250000.0,38147.55,15.26,"-","อนุมัติรับราคา"],[5,0,0,"(1.1684) ซ่อมแซมบานระบาย ท่อระบายน้ำคลองตาหมอวัน โครงการชลประทานนนทบุรี ตำบลบางสีทอง อำเภอบางกรวย จังหวัดนนทบุรี - [ 2917 ]",250000.0,250000.0,38147.55,15.26,"-","อนุมัติรับราคา"],[5,0,0,"(1.1683) ซ่อมแซมท่อระบายน้ำคลองยายล้อม โครงการชลประทานนนทบุรี ตำบลบางเลน อำเภอบางใหญ่ จังหวัดนนทบุรี - [ 2916 ]",1000000.0,1000000.0,704830.46,70.48,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.1677) ซ่อมแซมจัดทำทุ่นป้องกันวัชพืชในคลอง จำนวน 19 แห่ง เขตพื้นที่โครงการชลประทานนนทบุรี ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 2910 ]",615000.0,615000.0,15350.0,2.5,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.2586) บำรุงรักษาหัวงาน พื้นที่ 141.45 ไร่ โครงการชลประทานนนทบุรี ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 3819 ]",321000.0,321000.0,151398.25,47.16,"-","ทำข้อผูกพัน (สัญญา)"],[5,0,0,"(1.2512) บำรุงรักษาคลองส่งน้ำสายใหญ่ ระยะทาง 20.59 กิโลเมตร โครงการชลประทานนนทบุรี ตำบลบางตลาด อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 3745 ]",311000.0,311000.0,121383.25,39.03,"-","ทำข้อผูกพัน (สัญญา)"],[5,3,0,"กล้องโทรทัศน์วงจรปิด ชนิดเครือข่าย แบบมุมมองคงที่ สำหรับติดตั้งภายนอกอาคาร สำหรับใช้ในงานรักษาความปลอดภัยทั่วไปและงานอื่นๆ  - (696)",22000.0,22000.0,0.0,0.0,"-","-"],[5,3,0,"กล้องโทรทัศน์วงจรปิด ชนิดเครือข่าย แบบมุมมองคงที่ สำหรับติดตั้งภายนอกสำนักงาน - (695)",5700.0,5700.0,0.0,0.0,"-","-"],[5,3,0,"สแกนเนอร์ สำหรับงานเก็บเอกสารระดับศูนย์บริการ แบบที่ 2 - (694)",23000.0,23000.0,0.0,0.0,"-","-"],[5,3,0,"เครื่องคอมพิวเตอร์โน้ตบุ๊ก สำหรับงานประมวลผล พร้อมชุดโปรแกรมระบบปฏิบัติการ - (693)",30500.0,30500.0,0.0,0.0,"-","-"],[6,1,0,"(204) ปรับปรุงติดตั้ง เครื่องสูบน้ำชนิด Pump Gate ปตร.สน.คลองบางโพธิ์ใต้จำนวน 1 แห่ง โครงการชลประทานปทุมธานี ตำบลบางเดื่อ อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 9399 ]",32780734.0,32780734.0,18175020.0,55.44,"ทำข้อผูกพัน (สัญญา)","-"],[6,1,0,"(1.3263) ซ่อมแซมบานประตูระบายน้ำข้างอาคาร ปตร.สน.คลองเชียงรากน้อย จำนวน 10 บาน โครงการชลประทานปทุมธานี ตำบลเชียงรากน้อย อำเภอสามโคก จังหวัดปทุมธานี - [ 5274 ]",2283200.0,2283200.0,0.0,0.0,"ทำข้อผูกพัน (สัญญา)","-"],[6,0,0,"(1.248) กำจัดวัชพืช 10 สาย ด้วยแรงคน ปริมาณ 164 ไร่ โครงการชลประทานปทุมธานี ตำบลบางคูวัด อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 1481 ]",530000.0,530000.0,111708.0,21.08,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.1705) ซ่อมแซมบำรุงรักษาอาคารและอุปกรณ์ ปตร.สน.วัดสะแก จำนวน 1 แห่ง โครงการชลประทานปทุมธานี ตำบลสามโคก อำเภอสามโคก จังหวัดปทุมธานี - [ 2938 ]",815000.0,815000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.1704) ซ่อมแซมบำรุงรักษาอาคารและอุปกรณ์ ปตร.สน.คลองพิกุล จำนวน 1 แห่ง โครงการชลประทานปทุมธานี ตำบลบางปรอก อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 2937 ]",861000.0,861000.0,483000.0,56.1,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.1703) ซ่อมแซมบำรุงรักษาอาคารและอุปกรณ์ ปตร.สน.คลองบางเดื่อ จำนวน 1 แห่ง โครงการชลประทานปทุมธานี ตำบลบางเดื่อ อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 2936 ]",815000.0,815000.0,439000.0,53.87,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.1702) ซ่อมแซมบำรุงรักษาอาคารและอุปกรณ์ ปตร.สน.คลองบางกะจีน จำนวน 1 แห่ง โครงการชลประทานปทุมธานี ตำบลบางคูวัด อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 2935 ]",926000.0,926000.0,431000.0,46.54,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.1701) ซ่อมแซมบำรุงรักษาอาคารและอุปกรณ์ ปตร.สน.คลองนา จำนวน 1 แห่ง โครงการชลประทานปทุมธานี ตำบลบางขะแยง อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 2934 ]",810000.0,810000.0,485000.0,59.88,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.1700) ซ่อมแซมบำรุงรักษาอาคารและอุปกรณ์ ปตร.สน.คลองเชียงรากน้อย จำนวน 1 แห่ง โครงการชลประทานปทุมธานี ตำบลเชียงรากน้อย อำเภอสามโคก จังหวัดปทุมธานี - [ 2933 ]",654000.0,654000.0,194000.0,29.66,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.1699) ซ่อมแซมบำรุงรักษาอาคารและอุปกรณ์ ปตร.สน.คลองคันเหนือ จำนวน 1 แห่ง โครงการชลประทานปทุมธานี ตำบลกระแชง อำเภอสามโคก จังหวัดปทุมธานี - [ 2932 ]",810000.0,810000.0,465000.0,57.41,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.1698) ซ่อมแซมบำรุงรักษาอาคารและอุปกรณ์ ปตร.คลองบางเตย จำนวน 1 แห่ง โครงการชลประทานปทุมธานี ตำบลบางเตย อำเภอสามโคก จังหวัดปทุมธานี - [ 2931 ]",1250000.0,1250000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.1695) ซ่อมแซมบำรุงรักษาระบบชลประทาน ตามข้อเสนอของเกษตรกรผู้ใช้น้ำชลประทาน จำนวน 10 รายการ โครงการชลประทานปทุมธานี ตำบลประชาธิปัตย์ อำเภอธัญบุรี จังหวัดปทุมธานี - [ 2928 ]",1000000.0,1000000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.2587) บำรุงรักษาหัวงาน พื้นที่ 175 ไร่ โครงการชลประทานปทุมธานี ตำบลสามโคก อำเภอสามโคก จังหวัดปทุมธานี - [ 3820 ]",397000.0,397000.0,70040.25,17.64,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.2508) บำรุงรักษาคลองส่งน้ำสายใหญ่ ระยะทาง 117.88 กิโลเมตร โครงการชลประทานปทุมธานี ตำบลบางกะดี อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 3741 ]",1781200.0,1781200.0,399101.4,22.41,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.2484) บำรุงรักษาคลองส่งน้ำสายซอย ระยะทาง 76.5 กิโลเมตร โครงการชลประทานปทุมธานี ตำบลสามโคก อำเภอสามโคก จังหวัดปทุมธานี - [ 3717 ]",576000.0,576000.0,145132.7,25.2,"-","ทำข้อผูกพัน (สัญญา)"],[6,0,0,"(1.2346) บริหารการส่งน้ำ โครงการชลประทานปทุมธานี พื้นที่ 78,000 ไร่ ตำบลประชาธิปัตย์ อำเภอธัญบุรี จังหวัดปทุมธานี - [ 3579 ]",150000.0,150000.0,83300.0,55.53,"-","ทำข้อผูกพัน (สัญญา)"],[6,3,0,"เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 1 พร้อมชุดโปรแกรมระบบปฏิบัติการ - (745)",31500.0,31500.0,0.0,0.0,"-","-"],[6,3,0,"เครื่องตัดหญ้า แบบล้อจักรยาน - (701)",12000.0,12000.0,0.0,0.0,"-","อนุมัติแผน"],[6,3,0,"เครื่องพิมพ์ เลเซอร์ หรือ LED ขาวดำ ชนิด Network แบบที่ 1 (33 หน้า/นาที) - (700)",8900.0,8900.0,0.0,0.0,"-","-"],[6,3,0,"เครื่องคอมพิวเตอร์โน้ตบุ๊ก สำหรับงานประมวลผล พร้อมชุดโปรแกรมระบบปฏิบัติการ - (699)",30500.0,30500.0,0.0,0.0,"-","-"],[6,3,0,"เครื่องคอมพิวเตอร์โน้ตบุ๊ก สำหรับงานสำนักงาน พร้อมชุดโปรแกรมระบบปฏิบัติการ - (698)",26500.0,26500.0,0.0,0.0,"-","-"],[7,1,0,"(188) เขื่อนป้องกันตลิ่ง ปตร.คลองลัดโพธิ์ ฝั่งซ้าย ระยะที่ 2 ตำบลทรงคนอง อำเภอพระประแดง จังหวัดสมุทรปราการ - [ 9383 ]",119593455.58,119593455.58,31957105.3,26.72,"ทำข้อผูกพัน (สัญญา)","-"],[7,0,0,"(1.73) ซ่อมแซมบ้านพักข้าราชการ ระดับ 1-2 (หลังที่ 1) โครงการชลประทานสมุทรปราการ ตำบลบางปูใหม่ อำเภอเมืองสมุทรปราการ จังหวัดสมุทรปราการ - [ 73 ]",780000.0,780000.0,175346.0,22.48,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.35) ซ่อมแซมบ้านพักข้าราชการ ระดับ 5-6 (หลังที่ 3) โครงการชลประทานสมุทรปราการ ตำบลบางปูใหม่ อำเภอเมืองสมุทรปราการ จังหวัดสมุทรปราการ - [ 35 ]",900000.0,900000.0,108990.0,12.11,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.265) กำจัดวัชพืชโดยแรงคน ปริมาณ 95 ไร่ โครงการชลประทานสมุทรปราการ ตำบลบ้านคลองสวน อำเภอพระสมุทรเจดีย์ จังหวัดสมุทรปราการ - [ 1498 ]",308000.0,308000.0,74598.7,24.22,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.1726) ซ่อมแซมอาคารบานระบาย ปตร.คลองลัดโพธิ์ ตำบลทรงคนอง อำเภอพระประแดง จังหวัดสมุทรปราการ - [ 2959 ]",950000.0,950000.0,16980.0,1.79,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.1719) ซ่อมแซมหินทิ้งด้านเหนือน้ำฝั่งขวา ปตร.คลองลัดโพธิ์ โครงการชลประทานสมุทรปราการ ตำบลทรงคนอง อำเภอพระประแดง จังหวัดสมุทรปราการ - [ 2952 ]",980000.0,980000.0,60870.0,6.21,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.1718) ซ่อมแซมเสริมคันดินหินทิ้ง ปตร.ศีรษะจรเข้ ตำบลบ้านคลองสวน อำเภอพระสมุทรเจดีย์ จังหวัดสมุทรปราการ - [ 2951 ]",970000.0,970000.0,52257.6,5.39,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.1717) ซ่อมแซมเสริมคันดินหินทิ้ง ปตร.คลองสวน ตำบลบ้านคลองสวน อำเภอพระสมุทรเจดีย์ จังหวัดสมุทรปราการ - [ 2950 ]",900000.0,900000.0,39366.3,4.37,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.1716) ซ่อมแซมเสริมคันดินหินทิ้ง ปตร.คลองกระออม ตำบลบ้านคลองสวน อำเภอพระสมุทรเจดีย์ จังหวัดสมุทรปราการ - [ 2949 ]",980000.0,980000.0,47030.55,4.8,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.1693) ซ่อมแซมบำรุงรักษาระบบชลประทาน ตามข้อเสนอของเกษตรกรผู้ใช้น้ำชลประทาน โครงการชลประทานสมุทรปราการ จังหวัดสมุทรปราการ - [ 2926 ]",1000000.0,1000000.0,0.0,0.0,"-","อนุมัติแผน"],[7,0,0,"(1.1666) ซ่อมแซมคันดินหินทิ้ง ปตร.ปากคลองพระราม ตำบลในคลองบางปลากด อำเภอพระสมุทรเจดีย์ จังหวัดสมุทรปราการ - [ 2899 ]",950000.0,950000.0,54732.4,5.76,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.1656) ซ่อมแซม(Overhaul) เครื่องกว้าน ปตร. ปากคลองสามแพรก ตำบลในคลองบางปลากด อำเภอพระสมุทรเจดีย์ จังหวัดสมุทรปราการ - [ 2889 ]",450000.0,450000.0,2981.3,0.66,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.1655) ซ่อมแซม(Overhaul) เครื่องกว้าน ปตร. ปากคลองมอญ ตำบลในคลองบางปลากด อำเภอพระสมุทรเจดีย์ จังหวัดสมุทรปราการ - [ 2888 ]",450000.0,450000.0,3239.96,0.72,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.1654) ซ่อมแซม(Overhaul) เครื่องกว้าน ปตร. ปากคลองพระราม ตำบลในคลองบางปลากด อำเภอพระสมุทรเจดีย์ จังหวัดสมุทรปราการ - [ 2887 ]",450000.0,450000.0,2993.64,0.67,"-","อนุมัติรับราคา"],[7,0,0,"(1.1653) ซ่อมแซม(Overhaul) เครื่องกว้าน ทรบ. ดอนตะวัน ตำบลบ้านคลองสวน อำเภอพระสมุทรเจดีย์ จังหวัดสมุทรปราการ - [ 2886 ]",450000.0,450000.0,4630.32,1.03,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.2694) บำรุงรักษาหัวงานและอาคารบังคับน้ำ พื้นที่ 118 ไร่ โครงการชลประทานสมุทรปราการ ตำบลบางปูใหม่ อำเภอเมืองสมุทรปราการ จังหวัดสมุทรปราการ - [ 3927 ]",267000.0,267000.0,50000.0,18.73,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.2510) บำรุงรักษาคลองส่งน้ำสายใหญ่ ระยะทาง 16.62 กิโลเมตร โครงการชลประทานสมุทรปราการ ตำบลทรงคนอง อำเภอพระประแดง จังหวัดสมุทรปราการ - [ 3743 ]",251000.0,251000.0,50000.0,19.92,"-","ทำข้อผูกพัน (สัญญา)"],[7,0,0,"(1.2350) บริหารการส่งน้ำ โครงการชลประทานสมุทรปราการ พื้นที่รับประโยชน์ 191,457 ไร่ โครงการชลประทานสมุทรปราการ ตำบลบางปูใหม่ อำเภอเมืองสมุทรปราการ จังหวัดสมุทรปราการ - [ 3583 ]",296000.0,296000.0,64000.0,21.62,"-","ทำข้อผูกพัน (สัญญา)"],[8,1,0,"(1.6221) ซ่อมแซมเครื่องกว้านบานระบายและอุปกรณ์ประกอบ ปตร.คลองอ้อมโรงหีบ ตำบลบ้านเกาะ อำเภอเมืองสมุทรสาคร จังหวัดสมุทรสาคร - [ 8230 ]",2295000.0,2295000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[8,1,0,"(127) ประตูระบายน้ำคลองนาขวาง โครงการชลประทานสมุทรสาคร ตำบลกาหลง อำเภอเมืองสมุทรสาคร จังหวัดสมุทรสาคร - [ 10509 ]",24626786.28,24626786.28,3738425.61,15.18,"-","ทำข้อผูกพัน (สัญญา)"],[8,1,0,"(126) ประตูระบายน้ำและสถานีสูบน้ำปากคลองแพรกเจ็ก โครงการชลประทานสมุทรสาคร ตำบลพันท้ายนรสิงห์ อำเภอเมืองสมุทรสาคร จังหวัดสมุทรสาคร - [ 10508 ]",15258548.5,15258548.5,6623188.25,43.41,"-","ทำข้อผูกพัน (สัญญา)"],[8,0,0,"(1.122) ซ่อมแซมบ้านพักคนงาน 8 ครอบครัว จำนวน 2 หลัง โครงการชลประทานสมุทรสาคร ตำบลชัยมงคล อำเภอเมืองสมุทรสาคร จังหวัดสมุทรสาคร - [ 122 ]",3000000.0,3000000.0,352677.55,11.76,"-","ทำข้อผูกพัน (สัญญา)"],[8,0,0,"(1.1667) ซ่อมแซมเครื่องกว้านบานระบาย ปตร.คลองรางจันทร์ โครงการชลประทานสมุทรสาคร ตำบลนาโคก อำเภอเมืองสมุทรสาคร จังหวัดสมุทรสาคร - [ 2900 ]",4465000.0,4465000.0,51690.0,1.16,"-","ทำข้อผูกพัน (สัญญา)"],[8,0,1,"(27) อาคารป้องกันตลิ่งคลองลัดตะเคียน โครงการชลประทานสมุทรสาคร ตำบลพันท้ายนรสิงห์ อำเภอเมืองสมุทรสาคร จังหวัดสมุทรสาคร - [ 5025 ]",100000000.0,100000000.0,1179571.55,1.18,"-","ทำข้อผูกพัน (สัญญา)"],[8,0,0,"(185) ปรับปรุง ปตร.คลองฮกไล้ พร้อมอาคารประกอบ โครงการชลประทานสมุทรสาคร ตำบลอำแพง อำเภอบ้านแพ้ว จังหวัดสมุทรสาคร - [ 4254 ]",35000000.0,35000000.0,652016.15,1.86,"-","ทำข้อผูกพัน (สัญญา)"],[8,0,0,"(184) ปรับปรุงอาคารบังคับน้ำคลองยายพ่วง โครงการชลประทานสมุทรสาคร ตำบลสวนส้ม อำเภอบ้านแพ้ว จังหวัดสมุทรสาคร - [ 4253 ]",35000000.0,35000000.0,551370.15,1.58,"-","ทำข้อผูกพัน (สัญญา)"],[8,3,0,"รถยนต์ตรวจการณ์ ปริมาตรกระบอกสูบไม่ต่ำกว่า 2,000 ซีซี หรือกำลังเครื่องยนต์สูงสุดไม่ต่ำกว่า 110 กิโลวัตต์ เครื่องยนต์ดีเซล แบบขับเคลื่อน 2 ล้อ  - (702)",1480000.0,1480000.0,0.0,0.0,"-","-"],[15,1,0,"(439) ซ่อมแซมสถานีสูบน้ำหนองจอก จำนวน 1 แห่ง โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร แขวงกระทุ่มราย เขตหนองจอก กรุงเทพมหานคร - [ 9633 ]",24805689.0,24805689.0,64740.4,0.26,"ทำข้อผูกพัน (สัญญา)","ทำข้อผูกพัน (สัญญา)"],[15,1,0,"(509) ปรับปรุงอาคารป้องกันตลิ่งพร้อมผิวจราจรคลองลำปลาทิว ฝั่งตะวันออก ความยาว 300 เมตร แขวงทับยาว เขตลาดกระบัง กรุงเทพมหานคร - [ 9703 ]",40505630.35,40505630.35,1285353.7,3.17,"ทำข้อผูกพัน (สัญญา)","ทำข้อผูกพัน (สัญญา)"],[15,1,0,"(190) ปรับปรุงประตูระบายน้ำคลองชวดใหญ่ 1 แห่ง โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางบ่อ อำเภอบางบ่อ จังหวัดสมุทรปราการ - [ 9385 ]",31694042.0,31694042.0,17825130.0,56.24,"ทำข้อผูกพัน (สัญญา)","-"],[15,1,0,"(189) ปรับปรุงประตูระบายน้ำคลองกาหลง 1 แห่ง โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางบ่อ อำเภอบางบ่อ จังหวัดสมุทรปราการ - [ 9384 ]",31694042.0,31694042.0,17825130.0,56.24,"ทำข้อผูกพัน (สัญญา)","-"],[15,1,0,"(120) โครงการเพิ่มประสิทธิภาพสถานีสูบน้ำตำหรุ จังหวัดสมุทรปราการ - [ 10502 ]",129804995.19,129804995.19,14255932.0,10.98,"ทำข้อผูกพัน (สัญญา)","อนุมัติแผน"],[15,2,0,"โครงการปรับปรุงแหล่งกักเก็บน้ำและระบบระบายน้ำภายในพื้นที่มูลนิธิพระดาบส อำเภอบางพลี จังหวัดสมุทรปราการ",47000000.0,47000000.0,391834.0,0.83,"-","ทำข้อผูกพัน (สัญญา)"],[15,0,0,"(1.407) ขุดลอกคลองโดยเรือขุด ดำเนินการเอง คลองสุวรรณภูมิ ปริมาณดิน 83,500 ลูกบาศก์เมตร โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางปลา อำเภอบางพลี จังหวัดสมุทรปราการ - [ 1640 ]",3300000.0,3300000.0,470200.8,14.25,"-","อนุมัติแผน"],[15,0,0,"(1.343) ขุดลอกคลองโดยรถขุดจ้างเหมา คลองชายทะเล ปริมาณดิน 32,000 ลูกบาศก์เมตร โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางปู อำเภอเมืองสมุทรปราการ จังหวัดสมุทรปราการ - [ 1576 ]",1451000.0,0.0,0.0,0.0,"-","อนุมัติแผน"],[15,0,0,"(1.264) กำจัดวัชพืชโดยเครื่องจักรคลองจระเข้ใหญ่ ปริมาณ 6,000 ตัน (จ้างเหมา) โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลศีรษะจรเข้น้อย อำเภอบางเสาธง จังหวัดสมุทรปราการ - [ 1497 ]",550000.0,0.0,0.0,0.0,"อนุมัติแผน","-"],[15,0,0,"(1.256) กำจัดวัชพืชคลองสำโรง (โดยเครื่องจักร) ปริมาณ 22,000 ตัน โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางโฉลง อำเภอบางพลี จังหวัดสมุทรปราการ - [ 1489 ]",871000.0,871000.0,28565.2,3.28,"-","อนุมัติแผน"],[15,0,0,"(1.255) กำจัดวัชพืชคลองส่งน้ำสุวรรณภูมิ (โดยเครื่องจักร) ปริมาณ 20,000 ตัน โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางปลา อำเภอบางพลี จังหวัดสมุทรปราการ - [ 1488 ]",794000.0,794000.0,28565.2,3.6,"-","อนุมัติแผน"],[15,0,0,"(1.254) กำจัดวัชพืชคลองลำปลาทิว (โดยเครื่องจักร) ปริมาณ 27,000 ตัน โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร แขวงกระทุ่มราย เขตหนองจอก กรุงเทพมหานคร - [ 1487 ]",1063000.0,1063000.0,537764.5,50.59,"-","อนุมัติแผน"],[15,0,0,"(1.253) กำจัดวัชพืชคลองพระองค์ไชยานุชิต (โดยเครื่องจักร) ปริมาณ 66,300 ตัน โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลศาลาแดง อำเภอบางน้ำเปรี้ยว จังหวัดฉะเชิงเทรา - [ 1486 ]",2576000.0,2576000.0,57130.4,2.22,"-","อนุมัติแผน"],[15,0,0,"(1.251) กำจัดวัชพืชคลองด่าน (โดยเครื่องจักร) ปริมาณ 16,200 ตัน โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางเพรียง อำเภอบางบ่อ จังหวัดสมุทรปราการ - [ 1484 ]",640000.0,640000.0,28565.2,4.46,"-","อนุมัติแผน"],[15,0,0,"(1.61) บำรุงรักษาทางลำเลียงใหญ่ โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ระยะทาง 11.650 กิโลเมตร ตำบลคลองด่าน อำเภอบางบ่อ จังหวัดสมุทรปราการ - [ 1099 ]",1319000.0,1319000.0,896536.85,67.97,"-","ทำข้อผูกพัน (สัญญา)"],[15,0,0,"(1.2733) ป้องกันน้ำเค็มบริเวณสถานีสูบน้ำบางปลา โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางปู อำเภอเมืองสมุทรปราการ จังหวัดสมุทรปราการ - [ 3966 ]",480000.0,480000.0,0.0,0.0,"-","-"],[15,0,0,"(1.2732) ซ่อมแซมคันกั้นน้ำเค็มถนนปานวิถี โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลคลองด่าน อำเภอบางบ่อ จังหวัดสมุทรปราการ - [ 3965 ]",990000.0,990000.0,708277.8,71.54,"-","ทำข้อผูกพัน (สัญญา)"],[15,0,0,"(1.2699) จ้างเหมาบำรุงรักษาคลองระบายน้ำสุวรรณภูมิ พื้นที่ 800,000 ตร.ม. โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางปู อำเภอเมืองสมุทรปราการ จังหวัดสมุทรปราการ - [ 3932 ]",2000000.0,0.0,0.0,0.0,"อนุมัติแผน","-"],[15,0,0,"(1.2513) บำรุงรักษาคลองส่งน้ำสายใหญ่ ระยะทาง 215 กิโลเมตร โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางปลา อำเภอบางพลี จังหวัดสมุทรปราการ - [ 3746 ]",3248000.0,3248000.0,667525.05,20.55,"-","ทำข้อผูกพัน (สัญญา)"],[15,0,0,"(1.2485) บำรุงรักษาคลองส่งน้ำสายซอย ระยะทาง 95 กิโลเมตร โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางปลา อำเภอบางพลี จังหวัดสมุทรปราการ - [ 3718 ]",718000.0,718000.0,161754.75,22.53,"-","ทำข้อผูกพัน (สัญญา)"],[15,0,0,"(1.2404) บริหารการส่งน้ำโครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร พื้นที่ชลประทาน 242,000 ไร่ ตำบลบางบ่อ อำเภอบางบ่อ จังหวัดสมุทรปราการ - [ 3637 ]",1640000.0,1640000.0,235584.0,14.36,"-","ทำข้อผูกพัน (สัญญา)"],[15,0,0,"(65) พนังกั้นน้ำหน้าสถานีสูบน้ำสุวรรณภูมิ กม.10+500 โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลบางปู อำเภอเมืองสมุทรปราการ จังหวัดสมุทรปราการ - [ 5063 ]",29500000.0,11693750.0,277715.7,2.37,"อนุมัติแผน","ทำข้อผูกพัน (สัญญา)"],[15,0,1,"(26) โครงการเพิ่มประสิทธิภาพสถานีสูบน้ำตำหรุ ตำบลบางปูใหม่ อำเภอเมืองสมุทรปราการ จังหวัดสมุทรปราการ - [ 5024 ]",100000000.0,75658500.0,0.0,0.0,"อนุมัติแผน","ทำข้อผูกพัน (สัญญา)"],[15,0,0,"(186) ปรับปรุงถนนคันกั้นน้ำเค็มทางเข้า โครงการส่งน้ำและบำรุงรักษาชลหารพิจิตร ตำบลคลองด่าน อำเภอบางบ่อ จังหวัดสมุทรปราการ - [ 4255 ]",20350000.0,20350000.0,230960.25,1.13,"ประกาศการจัดซื้อจัดจ้าง","ทำข้อผูกพัน (สัญญา)"],[15,3,0,"เครื่องคอมพิวเตอร์โน้ตบุ๊ก สำหรับงานประมวลผล พร้อมชุดโปรแกรมระบบปฏิบัติการ - (721)",61000.0,61000.0,0.0,0.0,"-","-"],[15,3,0,"เครื่องคอมพิวเตอร์โน้ตบุ๊ก สำหรับงานสำนักงาน พร้อมชุดโปรแกรมระบบปฏิบัติการ - (720)",53000.0,53000.0,0.0,0.0,"-","-"],[15,3,0,"เครื่องคอมพิวเตอร์ All In One สำหรับงานประมวลผล พร้อมชุดโปรแกรมระบบปฏิบัติการ - (719)",31500.0,31500.0,0.0,0.0,"-","-"],[15,3,0,"เครื่องคอมพิวเตอร์ All In One สำหรับงานสำนักงาน พร้อมชุดโปรแกรมระบบปฏิบัติการ - (718)",27500.0,27500.0,0.0,0.0,"-","-"],[15,3,0,"เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 1 พร้อมชุดโปรแกรมระบบปฏิบัติการ - (717)",31500.0,31500.0,0.0,0.0,"-","-"],[15,3,0,"เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน พร้อมชุดโปรแกรมระบบปฏิบัติการ - (716)",28500.0,28500.0,0.0,0.0,"-","-"],[12,0,0,"(1.2452) บำรุงรักษาคลองส่งน้ำ ระยะทาง 268 กิโลเมตร โครงการส่งน้ำและบำรุงรักษาพระพิมล ตำบลลานตากฟ้า อำเภอนครชัยศรี จังหวัดนครปฐม - [ 3685 ]",3640000.0,3640000.0,752136.92,20.66,"-","ทำข้อผูกพัน (สัญญา)"],[12,0,0,"(423) ปรับปรุงประตูระบายน้ำและสถานีสูบน้ำคลองบางภาษี โครงการส่งน้ำและบำรุงรักษาพระพิมล ตำบลคลองนกกระทุง อำเภอบางเลน จังหวัดนครปฐม - [ 4491 ]",150000000.0,150000000.0,0.0,0.0,"-","อนุมัติแผน"],[12,3,0,"เครื่องคอมพิวเตอร์ All In One สำหรับงานประมวลผล พร้อมชุดโปรแกรมระบบปฏิบัติการ - (708)",31500.0,31500.0,0.0,0.0,"-","อนุมัติแผน"],[12,3,0,"เครื่องคอมพิวเตอร์ All In One สำหรับงานสำนักงาน พร้อมชุดโปรแกรมระบบปฏิบัติการ - (707)",27500.0,27500.0,0.0,0.0,"-","อนุมัติแผน"],[12,3,0,"เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน พร้อมชุดโปรแกรมระบบปฏิบัติการ - (706)",28500.0,28500.0,0.0,0.0,"-","อนุมัติแผน"],[12,3,0,"เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 1 พร้อมชุดโปรแกรมระบบปฏิบัติการ - (705)",31500.0,31500.0,0.0,0.0,"-","อนุมัติแผน"],[11,1,0,"(201) ปรับปรุง ปตร.กลางคลองขุดใหม่ กิโลเมตร 19+590 โครงการส่งน้ำและบำรุงรักษาพระยาบรรลือ ตำบลลาดหลุมแก้ว อำเภอลาดหลุมแก้ว จังหวัดปทุมธานี - [ 9396 ]",25123407.87,25123407.87,1116952.5,4.45,"-","ทำข้อผูกพัน (สัญญา)"],[11,0,0,"(1.38) ซ่อมแซม บ้านพักคนงาน 6 ครอบครัว 2 ฝ่ายส่งน้ำฯ ที่ 5 โครงการส่งน้ำและบำรุงรักษาพระยาบรรลือ ตำบลคลองข่อย อำเภอปากเกร็ด จังหวัดนนทบุรี - [ 38 ]",820000.0,820000.0,204871.88,24.98,"-","ทำข้อผูกพัน (สัญญา)"],[11,0,0,"(1.37) ซ่อมแซม บ้านพักคนงาน 2 ครอบครัว โครงการส่งน้ำและบำรุงรักษาพระยาบรรลือ ตำบลบางรักพัฒนา อำเภอบางบัวทอง จังหวัดนนทบุรี - [ 37 ]",1130000.0,1130000.0,727925.24,64.42,"-","ทำข้อผูกพัน (สัญญา)"],[11,0,0,"(1.2537) บำรุงรักษาคลองสายใหญ่ จำนวน 30 สาย ระยะทาง 277.45 กิโลเมตร โครงการส่งน้ำและบำรุงรักษาพระยาบรรลือ ตำบลบางรักพัฒนา อำเภอบางบัวทอง จังหวัดนนทบุรี - [ 3770 ]",4193400.0,4193400.0,499220.0,11.9,"-","ทำข้อผูกพัน (สัญญา)"],[11,0,0,"(421) เพิ่มประสิทธิภาพการระบายน้ำประตูระบายน้ำปลายคลองญี่ปุ่นใต้ โครงการส่งน้ำและบำรุงรักษาพระยาบรรลือ ตำบลบางภาษี อำเภอบางเลน จังหวัดนครปฐม - [ 4489 ]",107000000.0,107175000.0,0.0,0.0,"-","อนุมัติแผน"],[11,0,0,"(419) เพิ่มประสิทธิภาพการระบายน้ำประตูระบายน้ำปากคลองญี่ปุ่นใต้ โครงการส่งน้ำและบำรุงรักษาพระยาบรรลือ ตำบลบัวปากท่า อำเภอบางเลน จังหวัดนครปฐม - [ 4487 ]",107000000.0,107175000.0,0.0,0.0,"-","อนุมัติแผน"],[11,0,0,"(69) ปรับปรุง ปตร.คลองโยธา(ฝั่งซ้ายคลองพระอุดม) โครงการส่งน้ำและบำรุงรักษาพระยาบรรลือ ตำบลคูบางหลวง อำเภอลาดหลุมแก้ว จังหวัดปทุมธานี - [ 4138 ]",21000000.0,21000000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[11,3,0,"เครื่องอัดลมขับด้วยมอเตอร์ไฟฟ้า ขนาด 8 ลบ. ฟุตต่อนาที - (704)",55000.0,55000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[11,3,0,"รถยนต์ตรวจการณ์ ปริมาตรกระบอกสูบไม่ต่ำกว่า 2,000 ซีซี หรือกำลังเครื่องยนต์สูงสุดไม่ต่ำกว่า 110 กิโลวัตต์ \nเครื่องยนต์ดีเซล แบบขับเคลื่อน 4 ล้อ - (703)",1664000.0,1664000.0,0.0,0.0,"-","-"],[14,1,0,"(11) ประตูระบายน้ำและสถานีสูบน้ำปลายคลองบางห้าง โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลคลองเขื่อน อำเภอคลองเขื่อน จังหวัดฉะเชิงเทรา - [ 10393 ]",36874597.41,36874597.41,79287.25,0.22,"ทำข้อผูกพัน (สัญญา)","-"],[14,0,0,"(1.148) ซ่อมแซมบ้านพักผู้รักษาอาคาร ปตร.บางพระ จำนวน 1แห่ง โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลโสธร อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 148 ]",450000.0,450000.0,403095.0,89.58,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.147) ซ่อมแซมบ้านพักผู้รักษาอาคาร ปตร.จางวาง จำนวน 1แห่ง โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลแสนภูดาษ อำเภอบ้านโพธิ์ จังหวัดฉะเชิงเทรา - [ 147 ]",500000.0,500000.0,81070.0,16.21,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.250) กำจัดวัชพืช 4 คลองด้วยแรงคน ปริมาณ 194 ไร่ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางขนาก อำเภอบางน้ำเปรี้ยว จังหวัดฉะเชิงเทรา - [ 1483 ]",746000.0,746000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.249) กำจัดวัชพืช 4 คลอง ปริมาณ 300 ไร่ ด้วยแรงคน โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลหน้าเมือง อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 1482 ]",974000.0,974000.0,19972.0,2.05,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.60) บำรุงรักษาทางลำเลียงใหญ่ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ระยะทาง 6.025 กิโลเมตร อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 1098 ]",840000.0,840000.0,100128.0,11.92,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1735) ซ่อมแซมอุปกรณ์ไฟฟ้าและอาคารสถานีสูบน้ำชีปะขาว โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางขนาก อำเภอบางน้ำเปรี้ยว จังหวัดฉะเชิงเทรา - [ 2968 ]",970000.0,970000.0,767940.7,79.17,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1734) ซ่อมแซมอาคารและอุปกรณ์ประกอบ สถานีสูบน้ำท่าไข่1 โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลหน้าเมือง อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2967 ]",700000.0,700000.0,618949.0,88.42,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1733) ซ่อมแซมอาคารและเสริมคันดิน สถานีสูบน้ำวังตะเคียน โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลวังตะเคียน อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2966 ]",950000.0,950000.0,886936.5,93.36,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1732) ซ่อมแซมอาคารและเสริมคันดิน ปตร.บ้านใหม่ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางขวัญ อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2965 ]",900000.0,900000.0,887941.1,98.66,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1731) ซ่อมแซมอาคารและบานระบายน้ำ ทรบ.ผู้ใหญ่ไร้ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลก้อนแก้ว อำเภอคลองเขื่อน จังหวัดฉะเชิงเทรา - [ 2964 ]",800000.0,800000.0,114035.0,14.25,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1730) ซ่อมแซมอาคารและบานระบายน้ำ ทรบ.ชวดชะโด โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลก้อนแก้ว อำเภอคลองเขื่อน จังหวัดฉะเชิงเทรา - [ 2963 ]",800000.0,800000.0,114035.0,14.25,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1729) ซ่อมแซมอาคารและกำแพงป้องกันตลิ่งปตร.ท่าถั่ว โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางกรูด อำเภอบ้านโพธิ์ จังหวัดฉะเชิงเทรา - [ 2962 ]",990000.0,990000.0,145996.0,14.75,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1728) ซ่อมแซมอาคารป้องกันการกัดเซาะและตอม่อสะพานคสล.ข้ามคลองประเวศบุรีรมย์ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางกรูด อำเภอบ้านโพธิ์ จังหวัดฉะเชิงเทรา - [ 2961 ]",6040000.0,0.0,0.0,0.0,"อนุมัติแผน","-"],[14,0,0,"(1.1727) ซ่อมแซมอาคารป้องกันการกัดเซาะปตร.และ สน.ปากคลองข้างคันกั้นน้ำสายบางขนาก-ท่าไข่ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางขนาก อำเภอบางน้ำเปรี้ยว จังหวัดฉะเชิงเทรา - [ 2960 ]",850000.0,850000.0,237424.0,27.93,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1723) ซ่อมแซมอาคารควบคุมสถานีสูบน้ำพระยาวิสูตร โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลสองคลอง อำเภอบางปะกง จังหวัดฉะเชิงเทรา - [ 2956 ]",800000.0,800000.0,660644.87,82.58,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1722) ซ่อมแซมอาคารควบคุมสถานีสูบน้ำปากตะคลอง โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลท่าสะอ้าน อำเภอบางปะกง จังหวัดฉะเชิงเทรา - [ 2955 ]",850000.0,850000.0,434989.87,51.18,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1721) ซ่อมแซมอาคารควบคุมสถานีสูบน้ำนางหงษ์ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลคลองด่าน อำเภอบางบ่อ จังหวัดสมุทรปราการ - [ 2954 ]",750000.0,750000.0,373604.24,49.81,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1720) ซ่อมแซมอาคารควบคุมสถานีสูบน้ำเทพรังสรรค์ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางปะกง อำเภอบางปะกง จังหวัดฉะเชิงเทรา - [ 2953 ]",800000.0,800000.0,660636.07,82.58,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1710) ซ่อมแซมปรับพื้นที่รอบตัวอาคารและส่วนประกอบอื่นๆ ประตูระบายน้ำคลองจางวาง โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลแสนภูดาษ อำเภอบ้านโพธิ์ จังหวัดฉะเชิงเทรา - [ 2943 ]",990000.0,990000.0,467256.05,47.2,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1706) ซ่อมแซมปตร.ปากตะคลอง พร้อมส่วนประกอบอื่น โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลท่าสะอ้าน อำเภอบางปะกง จังหวัดฉะเชิงเทรา - [ 2939 ]",1200000.0,1200000.0,400884.86,33.41,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1696) ซ่อมแซมบำรุงรักษาระบบชลประทาน ตามข้อเสนอของเกษตรกรผู้ใช้น้ำชลประทาน จำนวน 12 รายการ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลหน้าเมือง อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2929 ]",1000000.0,1000000.0,0.0,0.0,"ทำข้อผูกพัน (สัญญา)","-"],[14,0,0,"(1.1682) ซ่อมแซมตัวอาคารและหินเรียง ปตร.บึงคู้ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลคลองหลวงแพ่ง อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2915 ]",950000.0,950000.0,297440.0,31.31,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1681) ซ่อมแซมตัวอาคารและหินเรียง ทรบ.ปลายคลองดอน โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลคลองเปรง อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2914 ]",950000.0,950000.0,726325.0,76.46,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1680) ซ่อมแซมตัวอาคารและหินเรียง ทรบ.บางแก้ว โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางแก้ว อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2913 ]",850000.0,850000.0,174155.0,20.49,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1679) ซ่อมแซมตัวอาคารและทาสีบาน ประตูระบายน้ำกึ่งถาวรคลองกาหลง โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลเปร็ง อำเภอบางบ่อ จังหวัดสมุทรปราการ - [ 2912 ]",990000.0,990000.0,176413.9,17.82,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1678) ซ่อมแซมดินคันคลองบางตลาด โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางตลาด อำเภอคลองเขื่อน จังหวัดฉะเชิงเทรา - [ 2911 ]",980000.0,980000.0,875883.15,89.38,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1676) ซ่อมแซมเครื่องสูบน้ำและอุปกรณ์ประกอบสถานีสูบน้ำแพรกบางหมู (เครื่องที่ 1) โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลหนามแดง อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2909 ]",825000.0,825000.0,0.0,0.0,"-","อนุมัติรับราคา"],[14,0,0,"(1.1675) ซ่อมแซมเครื่องสูบน้ำและอุปกรณ์ประกอบสถานีสูบน้ำปากคลองวังตะเคียน (เครื่องที่ 1) โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลวังตะเคียน อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2908 ]",825000.0,825000.0,0.0,0.0,"-","อนุมัติแผน"],[14,0,0,"(1.1674) ซ่อมแซมเครื่องสูบน้ำและอุปกรณ์ประกอบสถานีสูบน้ำบางพระ (เครื่องที่ 1) โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลโสธร อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2907 ]",825000.0,825000.0,0.0,0.0,"-","อนุมัติรับราคา"],[14,0,0,"(1.1665) ซ่อมแซมคันดินด้านเหนือน้ำและท้ายน้ำ ท่อระบายน้ำหนองน้ำกิน โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลสนามจันทร์ อำเภอบ้านโพธิ์ จังหวัดฉะเชิงเทรา - [ 2898 ]",950000.0,950000.0,565015.0,59.48,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1664) ซ่อมแซมคันดินด้านเหนือน้ำและท้ายน้ำ ท่อระบายน้ำคลองตาม้วน โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลลาดขวาง อำเภอบ้านโพธิ์ จังหวัดฉะเชิงเทรา - [ 2897 ]",950000.0,950000.0,220241.0,23.18,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1663) ซ่อมแซมคันดินคลองอุดมชลจร กม.10+500 โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลคลองอุดมชลจร อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2896 ]",990000.0,990000.0,212980.0,21.51,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1662) ซ่อมแซมคันคลองฝั่งซ้ายคลองจางวาง กม.13+000 โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลหนองจอก อำเภอบางปะกง จังหวัดฉะเชิงเทรา - [ 2895 ]",990000.0,990000.0,713334.0,72.05,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1661) ซ่อมแซมคลองข้างคันกั้นน้ำสายบางขนาก-ท่าไข่ กม.2+800 โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางโรง อำเภอคลองเขื่อน จังหวัดฉะเชิงเทรา - [ 2894 ]",800000.0,800000.0,205360.0,25.67,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1660) ซ่อมแซมคลองข้างคันกั้นน้ำสายบางขนาก-ท่าไข่ กม.15+300 โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลก้อนแก้ว อำเภอคลองเขื่อน จังหวัดฉะเชิงเทรา - [ 2893 ]",930000.0,930000.0,887784.0,95.46,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1659) ซ่อมแซมคลองข้างคันกั้นน้ำสายบางขนาก-ท่าไข่ กม. 11+530 ถึง กม.13+000 โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลคลองเขื่อน อำเภอคลองเขื่อน จังหวัดฉะเชิงเทรา - [ 2892 ]",900000.0,900000.0,854635.1,94.96,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1657) ซ่อมแซมกำแพงป้องกันตลิ่งสถานีสูบน้ำปลายคลองข้างคันกั้นน้ำสายบางขนาก-ท่าไข่ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางขวัญ อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 2890 ]",900000.0,900000.0,702788.0,78.09,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.1646) ซ่อมแซม ปตร.คลองลัดตากาศ พร้อมส่วนประกอบอื่น โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบ้านระกาศ อำเภอบางบ่อ จังหวัดสมุทรปราการ - [ 2879 ]",750000.0,750000.0,577767.28,77.04,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.2731) ทำนบดินชั่วคราวคลองสมอเซและคลองแขวงกลั่น โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลคลองเปรง อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 3964 ]",400000.0,400000.0,69000.0,17.25,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.2730) ทำนบชั่วคราวป้องกันภัยจากน้ำเค็ม อาคารทรบ.บางแก้ว ,คู้วังคา ,คลองนา จำนวน 3 แห่ง โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางแก้ว อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 3963 ]",100000.0,100000.0,35930.0,35.93,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.2729) ทำนบชั่วคราวป้องกันภัยจากน้ำเค็ม บริเวณหัวงานฝ่ายส่งน้ำฯที่ 2 จำนวน 5 แห่ง โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลหน้าเมือง อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 3962 ]",585000.0,585000.0,137148.0,23.44,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.2499) บำรุงรักษาคลองส่งน้ำสายใหญ่ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลบางขนาก อำเภอบางน้ำเปรี้ยว จังหวัดฉะเชิงเทรา - [ 3732 ]",3484100.0,3484100.0,1574214.55,45.18,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.2483) บำรุงรักษาคลองส่งน้ำสายซอย ระยะทาง 73.5 กิโลเมตร โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลคลองหลวงแพ่ง อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 3716 ]",555700.0,555700.0,100000.0,18.0,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(1.2373) บริหารการส่งน้ำ โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต พื้นที่ชลประทาน 510,000 ไร่ ตำบลหน้าเมือง อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 3606 ]",2300000.0,2300000.0,779400.0,33.89,"-","ทำข้อผูกพัน (สัญญา)"],[14,0,0,"(63) ประตูระบายน้ำและสถานีสูบน้ำคลองลัดยายหรั่ง โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลคลองประเวศ อำเภอบ้านโพธิ์ จังหวัดฉะเชิงเทรา - [ 5061 ]",40000000.0,37106000.0,0.0,0.0,"-","อนุมัติแผน"],[14,0,0,"(62) ประตูระบายน้ำและสถานีสูบน้ำคลองบางกะไห โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลเทพราช อำเภอบ้านโพธิ์ จังหวัดฉะเชิงเทรา - [ 5060 ]",35000000.0,32572000.0,0.0,0.0,"-","อนุมัติแผน"],[14,0,0,"(61) ประตูระบายน้ำปากคลองเปรง โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลคลองเปรง อำเภอเมืองฉะเชิงเทรา จังหวัดฉะเชิงเทรา - [ 5059 ]",60000000.0,54378000.0,0.0,0.0,"-","อนุมัติแผน"],[14,0,0,"(60) ประตูระบายน้ำและสถานีสูบน้ำปากคลองกระแชงเตย โครงการส่งน้ำและบำรุงรักษาพระองค์ไชยานุชิต ตำบลคลองสวน อำเภอบางบ่อ จังหวัดสมุทรปราการ - [ 5058 ]",25000000.0,22572000.0,0.0,0.0,"-","อนุมัติแผน"],[14,3,0,"เครื่องคอมพิวเตอร์ All In One สำหรับงานประมวลผล พร้อมชุดโปรแกรมระบบปฏิบัติการ - (724)",63000.0,63000.0,0.0,0.0,"-","-"],[14,3,0,"เครื่องคอมพิวเตอร์ All In One สำหรับงานสำนักงาน พร้อมชุดโปรแกรมระบบปฏิบัติการ - (723)",55000.0,55000.0,0.0,0.0,"-","-"],[14,3,0,"เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 1 พร้อมชุดโปรแกรมระบบปฏิบัติการ - (722)",94500.0,94500.0,0.0,0.0,"-","-"],[13,0,0,"(1.456) โครงการปรับปรุงระบบบริหารจัดการน้ำคลองสี่วาพาสวัสดิ์ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลบ้านเกาะ อำเภอเมืองสมุทรสาคร จังหวัดสมุทรสาคร - [ 1689 ]",4882000.0,4882000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.455) โครงการปรับปรุงระบบบริหารจัดการน้ำคลองภาษีเจริญ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 1688 ]",8519000.0,8519000.0,0.0,0.0,"-","อนุมัติแผน"],[13,0,0,"(1.258) กำจัดวัชพืชด้วยแรงคน ฝ่ายส่งน้ำฯ ที่ 2 จำนวน 294 ไร่ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 1491 ]",955000.0,955000.0,276998.85,29.01,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.257) กำจัดวัชพืชด้วยแรงคน ฝ่ายส่งน้ำฯ ที่ 1 จำนวน 165 ไร่ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลหอมเกร็ด อำเภอสามพราน จังหวัดนครปฐม - [ 1490 ]",536000.0,536000.0,15900.0,2.97,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1725) ซ่อมแซมอาคารบังคับน้ำจิ๋วตัน โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลบางยาง อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2958 ]",550000.0,550000.0,59707.0,10.86,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1724) ซ่อมแซมอาคารบังคับน้ำคลองยายหลัด โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลบางยาง อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2957 ]",700000.0,700000.0,22100.0,3.16,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1694) ซ่อมแซมบำรุงรักษาระบบชลประทาน ตามข้อเสนอของเกษตรกรผู้ใช้น้ำชลประทาน โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2927 ]",1000000.0,1000000.0,0.0,0.0,"-","อนุมัติแผน"],[13,0,0,"(1.1692) ซ่อมแซมบำรุงรักษาเครื่องสูบน้ำและระบบควบคุม ในเขตฝ่ายส่งน้ำฯที่ 2 โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2925 ]",600000.0,600000.0,418500.0,69.75,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1691) ซ่อมแซมบำรุงรักษาเครื่องสูบน้ำและระบบควบคุม ในเขตฝ่ายส่งน้ำฯที่ 1 โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลหอมเกร็ด อำเภอสามพราน จังหวัดนครปฐม - [ 2924 ]",620000.0,620000.0,430602.0,69.45,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1690) ซ่อมแซมบำรุงรักษาเครื่องกว้านบานระบายและระบบควบคุม ในเขตฝ่ายส่งน้ำฯที่ 2 โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2923 ]",640000.0,640000.0,363200.0,56.75,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1689) ซ่อมแซมบำรุงรักษาเครื่องกว้านบานระบายและระบบควบคุม ในเขตฝ่ายส่งน้ำฯที่ 1 โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลหอมเกร็ด อำเภอสามพราน จังหวัดนครปฐม - [ 2922 ]",620000.0,620000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1673) ซ่อมแซมเครื่องกว้านบานระบายและระบบควบคุม สน.ปตร.มะยม โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลหอมเกร็ด อำเภอสามพราน จังหวัดนครปฐม - [ 2906 ]",840000.0,840000.0,38990.0,4.64,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1672) ซ่อมแซมเครื่องกว้านบานระบายและระบบควบคุม สน.ปตร.บางน้ำจืด โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลพันท้ายนรสิงห์ อำเภอเมืองสมุทรสาคร จังหวัดสมุทรสาคร - [ 2905 ]",970000.0,970000.0,31228.0,3.22,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1671) ซ่อมแซมเครื่องกว้านบานระบายและระบบควบคุม สน.ปตร.บางซื่อ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลไร่ขิง อำเภอสามพราน จังหวัดนครปฐม - [ 2904 ]",1440000.0,1440000.0,38514.0,2.67,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1670) ซ่อมแซมเครื่องกว้านบานระบายและระบบควบคุม สน.ปตร.คอกกระบือ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลโคกขาม อำเภอเมืองสมุทรสาคร จังหวัดสมุทรสาคร - [ 2903 ]",700000.0,700000.0,133940.0,19.13,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1669) ซ่อมแซมเครื่องกว้านบานระบายและระบบควบคุม สน.ปตร.คลองครุ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลท่าทราย อำเภอเมืองสมุทรสาคร จังหวัดสมุทรสาคร - [ 2902 ]",880000.0,880000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1668) ซ่อมแซมเครื่องกว้านบานระบายและระบบควบคุม สน.ปตร.กระทุ่มแบน โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2901 ]",920000.0,920000.0,546727.4,59.43,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1658) ซ่อมแซมเกียร์มอเตอร์ไฟฟ้า ปตร.ยายหลีฝั่งเหนือ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลบางยาง อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2891 ]",500000.0,500000.0,223025.0,44.6,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1652) ซ่อมแซม สน.ปตร.ไหหลำบน จำนวน 1 ช่อง โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลท่าข้าม อำเภอสามพราน จังหวัดนครปฐม - [ 2885 ]",500000.0,500000.0,67390.0,13.48,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1651) ซ่อมแซม สน.ปตร.ภาษีเจริญ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2884 ]",760000.0,760000.0,7998.0,1.05,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1650) ซ่อมแซม สน.ปตร.ตันเจริญสุข จำนวน 1 ช่อง โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลท่าข้าม อำเภอสามพราน จังหวัดนครปฐม - [ 2883 ]",500000.0,500000.0,333907.0,66.78,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1649) ซ่อมแซม สน.ปตร.กร่าง จำนวน 1 ช่อง โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลไทยาวาส อำเภอนครชัยศรี จังหวัดนครปฐม - [ 2882 ]",600000.0,600000.0,440259.25,73.38,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1648) ซ่อมแซม ปตร.อ่อนใจ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2881 ]",800000.0,800000.0,7948.0,0.99,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1647) ซ่อมแซม ปตร.นายฮวด โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลท่าเสา อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2880 ]",860000.0,860000.0,8975.0,1.04,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1645) ซ่อมแซม ปตร.คลองแต้จิ๋ว โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลบางยาง อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2878 ]",500000.0,500000.0,60365.0,12.07,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1644) ซ่อมแซม ทรบ.ลัดบางกระทึก โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลบางกระทึก อำเภอสามพราน จังหวัดนครปฐม - [ 2877 ]",540000.0,540000.0,83524.8,15.47,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1643) ซ่อมแซม ทรบ.แยกคลองคอกกระบือ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลโคกขาม อำเภอเมืองสมุทรสาคร จังหวัดสมุทรสาคร - [ 2876 ]",650000.0,650000.0,12585.0,1.94,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1642) ซ่อมแซม ทรบ.คลองวัดอ้อมใหญ่ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลไทยาวาส อำเภอนครชัยศรี จังหวัดนครปฐม - [ 2875 ]",800000.0,800000.0,22949.0,2.87,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1641) ซ่อมแซม ทรบ.คลองลัดบางเตย โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลบางเตย อำเภอสามพราน จังหวัดนครปฐม - [ 2874 ]",550000.0,550000.0,326808.0,59.42,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1640) ซ่อมแซม ทรบ.คลองโพธิ์ทอง โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลบ้านใหม่ อำเภอสามพราน จังหวัดนครปฐม - [ 2873 ]",800000.0,800000.0,267075.0,33.38,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1639) ซ่อมแซม ทรบ.คลองบ้านเทียนทอง โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลอ้อมใหญ่ อำเภอสามพราน จังหวัดนครปฐม - [ 2872 ]",810000.0,810000.0,24326.0,3.0,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1638) ซ่อมแซม ทรบ.คลองนายปัญญา โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลท่าเสา อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 2871 ]",600000.0,600000.0,17575.0,2.93,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.1637) ซ่อมแซม ทรบ.กม.0+631 (คันกั้นน้ำคลองมะยม) โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลไทยาวาส อำเภอนครชัยศรี จังหวัดนครปฐม - [ 2870 ]",470000.0,470000.0,82509.8,17.56,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.2654) บำรุงรักษาหัวงานชลประทาน พื้นที่ 30 ไร่ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 3887 ]",68000.0,68000.0,12900.0,18.97,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.2515) บำรุงรักษาคลองส่งน้ำสายใหญ่ ระยะทาง 40 กิโลเมตร โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 3748 ]",604500.0,604500.0,175661.25,29.06,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.2475) บำรุงรักษาคลองส่งน้ำสายซอย ระยะทาง 130 กิโลเมตร โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 3708 ]",982400.0,982400.0,196363.5,19.99,"-","ทำข้อผูกพัน (สัญญา)"],[13,0,0,"(1.2377) บริหารการส่งน้ำ โครงการส่งน้ำและบำรุงรักษาภาษีเจริญ พื้นที่ชลประทาน 202,138 ไร่ ตำบลตลาดกระทุ่มแบน อำเภอกระทุ่มแบน จังหวัดสมุทรสาคร - [ 3610 ]",828000.0,828000.0,155308.5,18.76,"-","ทำข้อผูกพัน (สัญญา)"],[13,3,0,"กล้องโทรทัศน์วงจรปิด ชนิดเครือข่าย แบบมุมมองคงที่ สำหรับติดตั้งภายนอกอาคาร แบบที่ 1 สำหรับใช้ในงานรักษาความปลอดภัยวิเคราะห์ภาพและงานอื่นๆ  - (715)",55000.0,55000.0,0.0,0.0,"-","-"],[13,3,0,"กล้องโทรทัศน์วงจรปิด ชนิดเครือข่าย แบบมุมมองคงที่ สำหรับติดตั้งภายนอกอาคาร สำหรับใช้ในงานรักษาความปลอดภัยทั่วไปและงานอื่นๆ  - (714)",22000.0,22000.0,0.0,0.0,"-","-"],[13,3,0,"เครื่องขยายเสียง แบบเคลื่อนที่ตู้ลำโพงมีล้อลาก ขนาดตู้ลำโพง 12 นิ้ว - (713)",10900.0,10900.0,0.0,0.0,"-","-"],[13,3,0,"รถยนต์ตรวจการณ์ ปริมาตรกระบอกสูบไม่ต่ำกว่า 2,000 ซีซี หรือกำลังเครื่องยนต์สูงสุดไม่ต่ำกว่า 110 กิโลวัตต์ \nเครื่องยนต์ดีเซล แบบขับเคลื่อน 4 ล้อ - (712)",1664000.0,1664000.0,0.0,0.0,"-","-"],[13,3,0,"เครื่องพิมพ์ Multifunction แบบฉีดหมึกพร้อมติดตั้งถังหมึกพิมพ์ (Ink Tank Printer) สำหรับกระดาษขนาด A3 - (711)",29000.0,29000.0,0.0,0.0,"-","-"],[13,3,0,"เครื่องพิมพ์ Multifunction เลเซอร์ หรือ LED สี - (710)",16000.0,16000.0,0.0,0.0,"-","-"],[13,3,0,"เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน พร้อมชุดโปรแกรมระบบปฏิบัติการ - (709)",114000.0,114000.0,0.0,0.0,"-","-"],[9,1,0,"(30) สะพานคอนกรีตเสริมเหล็กคลองหกวาสายบน กม.6+000 (หน้าวัดหนองหมูใต้) ตำบลหนองหมู อำเภอวิหารแดง จังหวัดสระบุรี - [ 2003 ]",11204730.61,11204730.61,631399.19,5.64,"ทำข้อผูกพัน (สัญญา)","ทำข้อผูกพัน (สัญญา)"],[9,1,0,"(25) สะพานคอนกรีตเสริมเหล็กข้ามคลองระพีพัฒน์แยกตก กม.36+000 ตำบลคลองหนึ่ง อำเภอคลองหลวง จังหวัดปทุมธานี - [ 1998 ]",11854598.99,11854598.99,3115026.46,26.28,"ทำข้อผูกพัน (สัญญา)","ทำข้อผูกพัน (สัญญา)"],[9,1,0,"(24) ปรับปรุงสะพานข้ามคลองเชียงรากใหญ่ จำนวน 1 แห่ง ตำบลบางพูด อำเภอเมืองปทุม จังหวัดปทุมธานี - [ 1997 ]",13689400.0,13689400.0,2783187.92,20.33,"ทำข้อผูกพัน (สัญญา)","ทำข้อผูกพัน (สัญญา)"],[9,1,0,"(203) ปรับปรุงเครื่องคราดขยะ ปตร. ปลายคลองระบายน้ำที่ 3 ตำบลบึงยี่โถ อำเภอธัญบุรี จังหวัดปทุมธานี - [ 9398 ]",9447000.0,9447000.0,0.0,0.0,"ประกาศการจัดซื้อจัดจ้าง","ทำข้อผูกพัน (สัญญา)"],[9,1,0,"(202) ปรับปรุง เครื่องคราดขยะ ปตร. ปลายคลองระบายน้ำที่ 2 ตำบลคลองสอง อำเภอคลองหลวง จังหวัดปทุมธานี - [ 9397 ]",9450000.0,9450000.0,0.0,0.0,"ทำข้อผูกพัน (สัญญา)","ทำข้อผูกพัน (สัญญา)"],[9,0,0,"ก่อสร้างสะพาน คสล. ข้ามคลองเปรมประชากร กม.10+750 โครงการส่งน้ำและบำรุงรักษารังสิตเหนือ ตำบลเชียงรากน้อย อำเภอสามโคก จังหวัดปทุมธานี (รายการโอนเปลี่ยนแปลง) - [ 5246 ]",9500000.0,9500000.0,0.0,0.0,"อนุมัติแผน","-"],[9,2,0,"โครงการก่อสร้างอาคารเก็บทรัพย์สินอาคาร 2 โครงการสระเก็บน้ำพระราม 9 อันเนื่องมาจากพระราชดำริ อำเภอคลองหลวง จังหวัดปทุมธานี",22000000.0,22000000.0,438421.8,1.99,"-","ทำข้อผูกพัน (สัญญา)"],[9,0,0,"(1.1715) ซ่อมแซมและบำรุงรักษาโครงการชลประทาน โครงการส่งน้ำและบำรุงรักษารังสิตเหนือ ตำบลคลองสอง อำเภอคลองหลวง จังหวัดปทุมธานี - [ 2948 ]",9700000.0,9700000.0,0.0,0.0,"-","อนุมัติแผน"],[9,0,0,"(1.2490) บำรุงรักษาคลองส่งน้ำสายใหญ่ โครงการส่งน้ำและบำรุงรักษารังสิตเหนือ จำนวน 219 กิโลเมตร ตำบลคลองหนึ่ง อำเภอคลองหลวง จังหวัดปทุมธานี - [ 3723 ]",3300000.0,3300000.0,1467600.95,44.47,"-","ทำข้อผูกพัน (สัญญา)"],[9,0,0,"(64) ประตูระบายน้ำกึ่งถาวรคลองบางหวาย (ขนาด 6.00 x 4.00 เมตร จำนวน 1 ช่อง) ตำบลคลองหนึ่ง อำเภอคลองหลวง จังหวัดปทุมธานี - [ 5062 ]",39600000.0,207000.0,0.0,0.0,"ประกาศการจัดซื้อจัดจ้าง","-"],[9,0,0,"(68) ปรับปรุง ทรบ. ปากคลอง 9 ตำบลบึงชำอ้อ อำเภอหนองเสือ จังหวัดปทุมธานี - [ 4137 ]",90000000.0,90000000.0,0.0,0.0,"-","อนุมัติแผน"],[9,0,0,"(66) ปรับปรุง ปตร. ปากคลองระบายน้ำที่ 3 สถานีสูบน้ำพร้อมอาคารประกอบ ตำบลคลองสาม อำเภอคลองหลวง จังหวัดปทุมธานี - [ 4135 ]",90000000.0,90000000.0,0.0,0.0,"-","อนุมัติแผน"],[10,1,0,"ซ่อมแซมอาคารศูนย์บริหารจัดการน้ำ และป้องกันอุทกภัยพื้นที่จังหวัดปทุมธานี โครงการส่งน้ำและบำรุงรักษารังสิตใต้ จำนวน 1 แห่ง ตำบลประชาธิปัตย์ อำเภอธัญบุรี จังหวัดปทุมธานี (รายการโอนเปลี่ยนแปลง) - [ 11218 ]",2984361.45,2984361.45,2939188.88,98.49,"-","ทำข้อผูกพัน (สัญญา)"],[10,1,0,"(10) อาคารป้องกันตลิ่งคลอง 19 ระยะทาง 1.000 กิโลเมตร โครงการส่งน้ำและบำรุงรักษารังสิตใต้ ตำบลโยธะกา อำเภอบางน้ำเปรี้ยว จังหวัดฉะเชิงเทรา - [ 10392 ]",11091130.12,11091130.12,1274413.85,11.49,"-","ทำข้อผูกพัน (สัญญา)"],[10,0,0,"(1.119) ซ่อมแซมบ้านพักคนงาน 10 ครอบครัว จำนวน 1 หลัง โครงการส่งน้ำและบำรุงรักษารังสิตใต้ ตำบลประชาธิปัตย์ อำเภอธัญบุรี จังหวัดปทุมธานี - [ 119 ]",1900000.0,1900000.0,388872.23,20.47,"-","ทำข้อผูกพัน (สัญญา)"],[10,0,0,"(1.112) ปรับปรุงสะพานลอยคนเดินข้ามคลองหาวาสายล่าง โครงการส่งน้ำและบำรุงรักษารังสิตใต้ ตำบลคูคต อำเภอลำลูกกา จังหวัดปทุมธานี - [ 1150 ]",6000000.0,6000000.0,0.0,0.0,"-","อนุมัติแผน"],[10,0,0,"(67) อาคารป้องกันตลิ่งคลองรังสิตประยูรศักดิ์ ระยะทาง 0.160 กิโลเมตร โครงการส่งน้ำและบำรุงรักษารังสิตใต้ ตำบลทรายมูล อำเภอองครักษ์ จังหวัดนครนายก - [ 5065 ]",17200000.0,17200000.0,406215.73,2.36,"-","ทำข้อผูกพัน (สัญญา)"],[10,0,0,"(66) อาคารป้องกันตลิ่งคลอง 20 ระยะทาง 0.845 กิโลเมตร โครงการส่งน้ำและบำรุงรักษารังสิตใต้ ตำบลโยธะกา อำเภอบางน้ำเปรี้ยว จังหวัดฉะเชิงเทรา - [ 5064 ]",85000000.0,85000000.0,360332.08,0.42,"-","ทำข้อผูกพัน (สัญญา)"],[10,0,0,"(415) เพิ่มประสิทธิภาพการระบายน้ำประตูระบายน้ำเปรมใต้ โครงการส่งน้ำและบำรุงรักษารังสิตใต้ ตำบลหลักหก อำเภอเมืองปทุมธานี จังหวัดปทุมธานี - [ 4483 ]",51672000.0,51672000.0,0.0,0.0,"-","อนุมัติแผน"],[10,0,0,"(414) เพิ่มประสิทธิภาพการระบายน้ำประตูระบายน้ำปากคลอง 12 สายล่าง โครงการส่งน้ำและบำรุงรักษารังสิตใต้ ตำบลลำไทร อำเภอลำลูกกา จังหวัดปทุมธานี - [ 4482 ]",42931000.0,42931000.0,0.0,0.0,"-","อนุมัติแผน"],[10,0,0,"(413) เพิ่มประสิทธิภาพการระบายน้ำประตูระบายน้ำปากคลอง 11 สายล่าง โครงการส่งน้ำและบำรุงรักษารังสิตใต้ ตำบลบึงทองหลาง อำเภอลำลูกกา จังหวัดปทุมธานี - [ 4481 ]",42931000.0,42931000.0,0.0,0.0,"-","อนุมัติแผน"],[10,0,0,"(412) เพิ่มประสิทธิภาพการระบายน้ำประตูระบายน้ำปากคลอง 10 สายล่าง โครงการส่งน้ำและบำรุงรักษารังสิตใต้ ตำบลบึงทองหลาง อำเภอลำลูกกา จังหวัดปทุมธานี - [ 4480 ]",42931000.0,42931000.0,0.0,0.0,"-","อนุมัติแผน"],[10,0,0,"(411) เพิ่มประสิทธิภาพการระบายน้ำประตูระบายน้ำปากคลอง 9 สายล่าง โครงการส่งน้ำและบำรุงรักษารังสิตใต้ ตำบลบึงทองหลาง อำเภอลำลูกกา จังหวัดปทุมธานี - [ 4479 ]",42931000.0,42931000.0,0.0,0.0,"-","อนุมัติแผน"],[10,0,2,"(3) โครงการเพิ่มประสิทธิภาพสถานีสูบน้ำจุฬาลงกรณ์ 3 จังหวัดปทุมธานี - [ 4072 ]",87931000.0,0.0,0.0,0.0,"-","-"],[10,3,0,"ผานบุกเบิก (สำหรับรถฟาร์มแทรกเตอร์ ขนาดไม่น้อยกว่า 85 แรงม้า) - (744)",71000.0,71000.0,0.0,0.0,"-","อนุมัติแผน"],[10,3,0,"ใบมีดดันหน้า (สำหรับรถฟาร์มแทรกเตอร์ ขนาดไม่น้อยกว่า 85 แรงม้า) - (743)",77000.0,77000.0,0.0,0.0,"-","อนุมัติแผน"],[10,3,0,"เครื่องตัดหญ้าไหล่ทาง (สำหรับรถฟาร์มขนาดไม่น้อยกว่า 70 แรงม้า) - (742)",750000.0,750000.0,0.0,0.0,"-","อนุมัติแผน"],[10,3,0,"รถฟาร์มแทรกเตอร์ ชนิดขับเคลื่อน 4 ล้อ ขนาด 85 แรงม้า - (741)",1287000.0,1287000.0,0.0,0.0,"-","อนุมัติแผน"],[10,3,0,"รถบรรทุก (ดีเซล) ขนาด 6 ตัน 6 ล้อ ปริมาตรกระบอกสูบไม่ต่ำกว่า 6,000 ซีซี หรือกำลังเครื่องยนต์สูงสุดไม่ต่ำกว่า 170 กิโลวัตต์ แบบกระบะเทท้าย - (740)",2239000.0,2239000.0,0.0,0.0,"-","-"],[10,3,0,"รถบรรทุก (ดีเซล) ขนาด 1 ตัน ปริมาตรกระบอกสูบไม่ต่ำกว่า 2,400 ซีซี หรือกำลังเครื่องยนต์สูงสุดไม่ต่ำกว่า 110 กิโลวัตต์ ขับเคลื่อน 2 ล้อ แบบดับเบิ้ลแค็บ  - (739)",923000.0,923000.0,0.0,0.0,"-","-"],[10,3,0,"รถยนต์ตรวจการณ์ ปริมาตรกระบอกสูบไม่ต่ำกว่า 2,000 ซีซี หรือกำลังเครื่องยนต์สูงสุดไม่ต่ำกว่า 110 กิโลวัตต์ \nเครื่องยนต์ดีเซล แบบขับเคลื่อน 4 ล้อ - (738)",1664000.0,1664000.0,0.0,0.0,"-","-"],[10,3,0,"รถโดยสารขนาด 12 ที่นั่ง (ดีเซล) ปริมาตรกระบอกสูบไม่ต่ำกว่า 2,400 ซีซี หรือกำลังเครื่องยนต์สูงสุดไม่ต่ำกว่า 90 กิโลวัตต์ - (737)",1369000.0,1369000.0,0.0,0.0,"-","-"],[10,3,0,"รถบรรทุกกระบะเหล็ก 10 ล้อ ติดตั้งเครน ขนาด 16 ตัน-เมตร - (736)",5200000.0,5200000.0,0.0,0.0,"-","-"],[10,3,0,"รถจักรยานยนต์ ขนาด 120 ซีซี - (735)",60100.0,60100.0,0.0,0.0,"-","อนุมัติแผน"],[10,3,0,"เครื่องปรับอากาศ แบบแยกส่วน แบบตั้งพื้นหรือแบบแขวน ขนาด 24,000 บีทียู - (734)",32200.0,32200.0,0.0,0.0,"-","อนุมัติรับราคา"],[10,3,0,"เครื่องปรับอากาศ แบบแยกส่วน แบบตั้งพื้นหรือแบบแขวน ขนาด 30,000 บีทียู - (733)",41500.0,41500.0,0.0,0.0,"-","อนุมัติรับราคา"],[10,3,0,"เครื่องปรับอากาศ แบบแยกส่วน แบบตั้งพื้นหรือแบบแขวน ขนาด 18,000 บีทียู - (732)",28600.0,28600.0,0.0,0.0,"-","อนุมัติรับราคา"],[10,3,0,"เครื่องพิมพ์ Multifunction แบบฉีดหมึกพร้อมติดตั้งถังหมึกพิมพ์ (Ink Tank Printer) สำหรับกระดาษขนาด A3 - (731)",58000.0,58000.0,0.0,0.0,"-","-"],[10,3,0,"เครื่องพิมพ์ Multifunction แบบฉีดหมึกพร้อมติดตั้งถังหมึกพิมพ์ (Ink Tank Printer) - (730)",8000.0,8000.0,0.0,0.0,"-","-"],[10,3,0,"เครื่องพิมพ์ เลเซอร์ หรือ LED ขาวดำ ชนิด Network แบบที่ 2 (38 หน้า/นาที) - (729)",16000.0,16000.0,0.0,0.0,"-","-"],[10,3,0,"เครื่องคอมพิวเตอร์โน้ตบุ๊ก สำหรับงานประมวลผล พร้อมชุดโปรแกรมระบบปฏิบัติการ - (728)",91500.0,91500.0,0.0,0.0,"-","-"],[10,3,0,"เครื่องคอมพิวเตอร์ All In One สำหรับงานสำนักงาน พร้อมชุดโปรแกรมระบบปฏิบัติการ - (727)",27500.0,27500.0,0.0,0.0,"-","-"],[10,3,0,"เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 1 พร้อมชุดโปรแกรมระบบปฏิบัติการ - (726)",31500.0,31500.0,0.0,0.0,"-","-"],[16,1,0,"(1.5705) ซ่อมแซมเครื่องกว้านบานระบาย ปตร.ปลายคลองส่งน้ำสาย1 โครงการส่งน้ำและบำรุงรักษาเจ้าเจ็ด-บางยี่หน ตำบลบางตาเถร อำเภอสองพี่น้อง จังหวัดสุพรรณบุรี - [ 7714 ]",86360.0,86360.0,10880.0,12.6,"-","ทำข้อผูกพัน (สัญญา)"],[16,1,0,"(1.5703) ซ่อมแซมเครื่องกว้านบานระบาย ปตร.จระเข้คลื่น โครงการส่งน้ำและบำรุงรักษาเจ้าเจ็ด-บางยี่หน ตำบลบางตาเถร อำเภอสองพี่น้อง จังหวัดสุพรรณบุรี - [ 7712 ]",55040.0,55040.0,10880.0,19.77,"-","ทำข้อผูกพัน (สัญญา)"],[16,1,0,"(1.5702) ซ่อมแซมเครื่องกว้านบานระบาย ปตร.คันกั้นน้ำสาย2 โครงการส่งน้ำและบำรุงรักษาเจ้าเจ็ด-บางยี่หน ตำบลบางตาเถร อำเภอสองพี่น้อง จังหวัดสุพรรณบุรี - [ 7711 ]",85109.0,85109.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[16,0,0,"(1.231) ซ่อมแซม อาคารที่ทำการฝ่ายช่างกล โครงการส่งน้ำและบำรุงรักษาเจ้าเจ็ด-บางยี่หน ตำบลบ้านม้า อำเภอบางไทร จังหวัดพระนครศรีอยุธยา - [ 231 ]",725000.0,725000.0,36347.6,5.01,"-","ทำข้อผูกพัน (สัญญา)"],[16,0,0,"(1.110) ปรับปรุง ทรบ.ยายโต๊ก โครงการส่งน้ำและบำรุงรักษาเจ้าเจ็ด-บางยี่หน ตำบลบางไทร อำเภอบางไทร จังหวัดพระนครศรีอยุธยา - [ 1343 ]",9500000.0,9500000.0,0.0,0.0,"-","ทำข้อผูกพัน (สัญญา)"],[16,0,0,"(1.2398) บริหารการส่งน้ำโครงการชลประทาน พื้นที่ชลประทาน 384,063 ไร่ โครงการส่งน้ำและบำรุงรักษาเจ้าเจ็ด-บางยี่หน ตำบลบ้านม้า อำเภอบางไทร จังหวัดพระนครศรีอยุธยา - [ 3631 ]",2807300.0,2807300.0,645615.3,23.0,"-","ทำข้อผูกพัน (สัญญา)"],[16,0,0,"(425) เพิ่มประสิทธิภาพการระบายน้ำ สถานีสูบน้ำบางยี่หน โครงการส่งน้ำและบำรุงรักษาเจ้าเจ็ด-บางยี่หน ตำบลตะค่า อำเภอบางปลาม้า จังหวัดสุพรรณบุรี - [ 4493 ]",23399000.0,23399000.0,5000.0,0.02,"-","ทำข้อผูกพัน (สัญญา)"],[16,0,0,"(424) เพิ่มประสิทธิภาพการระบายน้ำประตูระบายน้ำปลายคลองส่งน้ำสาย 4 โครงการส่งน้ำและบำรุงรักษาเจ้าเจ็ด-บางยี่หน ตำบลพระยาบันลือ อำเภอลาดบัวหลวง จังหวัดพระนครศรีอยุธยา - [ 4492 ]",69167400.0,69167400.0,0.0,0.0,"อนุมัติแผน","-"],[16,3,0,"รถจักรยานยนต์ ขนาด 110 ซีซี แบบเกียร์ธรรมดา - (725)",43500.0,43500.0,0.0,0.0,"-","-"]];
+const FALLBACK_DATE_TEXT = "ณ วันที่ 14 ธันวาคม 2569";
+const FALLBACK_CANCELLED_COUNT = 4;
+
+// State ปัจจุบันของแดชบอร์ด
+let UNITS = [...FALLBACK_UNITS];
+let PROJECTS = [...FALLBACK_PROJECTS];
+let DATA_DATE_TEXT = FALLBACK_DATE_TEXT;
+let CANCELLED_COUNT = FALLBACK_CANCELLED_COUNT;
+let currentFiltered = [];
+let lastExportDataUrl = '';
+let lastExportFilename = 'สรุปผลงบประมาณ_สชป11_2570_1หน้าSlide.png';
+let autoRefreshTimer = null;
+
+// =====================================================================
+// ฟังก์ชันจัดการชื่อหน่วยงานและแยกประเภทข้อมูลจาก Google Sheet
+// =====================================================================
+function normalizeUnitName(raw) {
+  const s = String(raw || '').trim().replace(/\s+/g, ' ');
+  if (!s) return 'ไม่ระบุหน่วยงาน';
+
+  const exactMap = {
+    'ส่วนบริหารจัดการน้ำและบำรุงรักษา สชป.11': 'ส่วนบริหารจัดการน้ำและบำรุงรักษา สำนักงานชลประทานที่ 11',
+    'ส่วนวิศวกรรมบริหาร สชป.11': 'ส่วนวิศวกรรมบริหาร สำนักงานชลประทานที่ 11',
+    'ส่วนเครื่องจักรกล สชป.11': 'ส่วนเครื่องจักรกล สำนักงานชลประทานที่ 11',
+    'ส่วนแผนงาน สชป.11': 'ส่วนแผนงาน สำนักงานชลประทานที่ 11',
+    'ส่วนแผนงาน สำนักงานชลประทานที่ 11': 'ส่วนแผนงาน สำนักงานชลประทานที่ 11',
+    'สำนักงานชลประทานที่ 11': 'สำนักงานชลประทานที่ 11',
+    'โครงการก่อสร้างชลประทานที่11': 'คส.ชป.11',
+    'โครงการก่อสร้างชลประทานที่ 11': 'คส.ชป.11',
+    'โครงการส่งน้ำและบำรุงรักษาเจ้าเจ็ด-บางยี่หน': 'คบ.เจ้าเจ็ดบางยี่หน',
+    'โครงการส่งน้ำและบำรุงรักษาเจ้าเจ็ดบางยี่หน': 'คบ.เจ้าเจ็ดบางยี่หน'
+  };
+  if (exactMap[s]) return exactMap[s];
+
+  // หน่วยงานในสำนักงานให้ใช้ชื่อเต็ม
+  if (s.startsWith('ส่วน')) {
+    return s.replace(/\s*สชป\.\s*11$/, ' สำนักงานชลประทานที่ 11');
+  }
+  if (s.startsWith('โครงการก่อสร้างชลประทานที่')) {
+    return 'คส.ชป.' + s.replace('โครงการก่อสร้างชลประทานที่', '').trim();
+  }
+  if (s.startsWith('โครงการส่งน้ำและบำรุงรักษา')) {
+    return 'คบ.' + s.replace('โครงการส่งน้ำและบำรุงรักษา', '').trim().replace(/-/g, '');
+  }
+  if (s.startsWith('โครงการชลประทาน')) {
+    return 'คป.' + s.replace('โครงการชลประทาน', '').trim();
+  }
+  return s;
+}
+
+function classifySource(raw) {
+  const s = String(raw || '').trim();
+  if (s.includes('ที่กันไว้เบิกเหลื่อมปี') && s.includes('งบกลาง')) return 2;
+  if (s.includes('ที่กันไว้เบิกเหลื่อมปี') || s.includes('กันเหลื่อม')) return 1;
+  if (s.includes('เงินทุนหมุนเวียน')) return 3;
+  if (s.includes('งบประมาณรายจ่ายประจำปี') || s.includes('พ.ร.บ.')) return 0;
+  return 0;
+}
+
+function classifyBType(raw) {
+  const s = String(raw || '').trim();
+  if (s.includes('ต่อเนื่องเดิม') || s.includes('ผูกพันเดิม')) return 1;
+  if (s.includes('ต่อเนื่องใหม่') || s.includes('ผูกพันใหม่')) return 2;
+  return 0;
+}
+
+function isCancelledFlag(val) {
+  const s = String(val === null || val === undefined ? '' : val).trim();
+  return s === '1' || s === '1.0' || s.includes('ยกเลิก') || s.toLowerCase() === 'true';
+}
+
+function parseNum(val) {
+  if (typeof val === 'number') return isFinite(val) ? val : 0;
+  if (val === null || val === undefined) return 0;
+  const cleaned = String(val).replace(/[,\s%]/g, '');
+  const num = parseFloat(cleaned);
+  return isFinite(num) ? num : 0;
+}
+
+function cellVal(rowCells, idx) {
+  if (!rowCells || idx < 0 || idx >= rowCells.length) return null;
+  const c = rowCells[idx];
+  if (c === null || c === undefined) return null;
+  if (typeof c === 'object' && ('v' in c || 'f' in c)) {
+    return c.v !== null && c.v !== undefined ? c.v : (c.f || null);
+  }
+  return c;
+}
+
+function cellFmt(rowCells, idx) {
+  if (!rowCells || idx < 0 || idx >= rowCells.length) return '';
+  const c = rowCells[idx];
+  if (c && typeof c === 'object' && c.f) return String(c.f);
+  return '';
+}
+
+function parseSheetMatrix(matrix, isGvizRows=false) {
+  // matrix: array of rows (either gviz row.c objects or plain arrays)
+  let dateText = FALLBACK_DATE_TEXT;
+  // 1) ค้นหาข้อความวันที่จากแถวแรกๆ
+  for (let r = 0; r < Math.min(4, matrix.length); r++) {
+    const cells = isGvizRows ? (matrix[r] && matrix[r].c ? matrix[r].c : []) : matrix[r];
+    for (let c = 0; c < Math.min(5, cells.length); c++) {
+      const txt = String(cellVal(cells, c) || '').trim();
+      const m = txt.match(/(ณ\s*วันที่\s*.+)$/);
+      if (m) {
+        dateText = m[1].trim();
+        break;
+      }
+    }
+  }
+
+  // 2) ค้นหาแถวหัวตารางที่มี "สถานะยกเลิก" หรือ "ชื่อหน่วยงานระดับโครงการ"
+  let headerRowIdx = 3;
+  let colMap = {
+    cancel: 0,
+    unit: 8,
+    name: 9,
+    source: 12,
+    btype: 13,
+    budget: 19,
+    stepHire: 30, // ช่อง AE
+    stepMat: 44,  // ช่อง AS
+    allocated: 57, // ช่อง BF
+    disbursed: 60, // ช่อง BI
+    pct: 63        // ช่อง BL
+  };
+
+  for (let r = 0; r < Math.min(10, matrix.length); r++) {
+    const cells = isGvizRows ? (matrix[r] && matrix[r].c ? matrix[r].c : []) : matrix[r];
+    const rowTexts = [];
+    for (let c = 0; c < cells.length; c++) {
+      rowTexts.push(String(cellVal(cells, c) || '').trim());
+    }
+    const unitIdx = rowTexts.findIndex(t => t.includes('ชื่อหน่วยงานระดับโครงการ'));
+    const cancelIdx = rowTexts.findIndex(t => t.includes('สถานะยกเลิก'));
+    if (unitIdx !== -1 || cancelIdx !== -1) {
+      headerRowIdx = r;
+      if (cancelIdx !== -1) colMap.cancel = cancelIdx;
+      if (unitIdx !== -1) colMap.unit = unitIdx;
+      const nameIdx = rowTexts.findIndex(t => t.includes('ชื่อ / ประมาณการ') || t.includes('ชื่อ/ประมาณการ'));
+      if (nameIdx !== -1) colMap.name = nameIdx;
+      const srcIdx = rowTexts.findIndex(t => t.includes('แหล่งที่มาของงบประมาณ'));
+      if (srcIdx !== -1) colMap.source = srcIdx;
+      const btIdx = rowTexts.findIndex(t => t.includes('ประเภทงบประมาณ'));
+      if (btIdx !== -1) colMap.btype = btIdx;
+      const budgIdx = rowTexts.findIndex(t => t.includes('งบประมาณ ปีปัจจุบัน') || t.includes('งบประมาณปีปัจจุบัน'));
+      if (budgIdx !== -1) colMap.budget = budgIdx;
+
+      // ค้นหาคอลัมน์ "ขั้นตอน" ของงานจ้างเหมา (AE) และซื้อวัสดุ (AS)
+      const stepIndices = [];
+      rowTexts.forEach((t, idx) => { if (t === 'ขั้นตอน') stepIndices.push(idx); });
+      if (stepIndices.length >= 2) {
+        colMap.stepHire = stepIndices[0];
+        colMap.stepMat = stepIndices[1];
+      }
+
+      // ค้นหาคอลัมน์ "ร้อยละ" แรกหลังคอลัมน์ 50
+      const pctIdx = rowTexts.findIndex((t, idx) => idx >= 50 && t === 'ร้อยละ');
+      if (pctIdx !== -1) {
+        colMap.pct = pctIdx;
+        // ปกติ ได้รับการโอนจัดสรร รวม = pctIdx - 6, ผลการเบิกจ่าย รวม = pctIdx - 3
+        if (rowTexts[pctIdx - 6] === 'รวม') colMap.allocated = pctIdx - 6;
+        if (rowTexts[pctIdx - 3] === 'รวม') colMap.disbursed = pctIdx - 3;
+      }
+      break;
+    }
+  }
+
+  const unitList = [...BASE_UNITS];
+  const parsedProjects = [];
+  let cancelledCnt = 0;
+
+  for (let r = headerRowIdx + 1; r < matrix.length; r++) {
+    const cells = isGvizRows ? (matrix[r] && matrix[r].c ? matrix[r].c : []) : matrix[r];
+    if (!cells || cells.length < 10) continue;
+
+    const rawUnit = String(cellVal(cells, colMap.unit) || '').trim();
+    const projName = String(cellVal(cells, colMap.name) || '').trim();
+    const rawSource = String(cellVal(cells, colMap.source) || '').trim();
+    if (!rawUnit && !projName) continue;
+
+    if (isCancelledFlag(cellVal(cells, colMap.cancel))) {
+      cancelledCnt++;
+      continue;
+    }
+
+    const normUnit = normalizeUnitName(rawUnit);
+    let uIdx = unitList.indexOf(normUnit);
+    if (uIdx === -1) {
+      uIdx = unitList.length;
+      unitList.push(normUnit);
+    }
+
+    const sIdx = classifySource(rawSource);
+    const tIdx = classifyBType(cellVal(cells, colMap.btype));
+    const budget = Math.round(parseNum(cellVal(cells, colMap.budget)) * 100) / 100;
+    const allocated = Math.round(parseNum(cellVal(cells, colMap.allocated)) * 100) / 100;
+    const disbursed = Math.round(parseNum(cellVal(cells, colMap.disbursed)) * 100) / 100;
+
+    let pctRaw = cellVal(cells, colMap.pct);
+    let pctFmt = cellFmt(cells, colMap.pct);
+    let pct = 0;
+    if (pctRaw !== null && pctRaw !== undefined && String(pctRaw).trim() !== '') {
+      pct = parseNum(pctRaw);
+      // กรณีชีตจัดรูปแบบเป็น % (เช่น 0.0443 แต่แสดงผล 4.43%)
+      if (pctFmt.includes('%') && Math.abs(pct) <= 1.0001 && disbursed > 0) {
+        pct = pct * 100;
+      }
+    } else if (allocated > 0) {
+      pct = (disbursed / allocated) * 100;
+    } else if (budget > 0) {
+      pct = (disbursed / budget) * 100;
+    }
+    pct = Math.round(pct * 100) / 100;
+
+    const stepHireRaw = String(cellVal(cells, colMap.stepHire) || '').trim();
+    const stepMatRaw = String(cellVal(cells, colMap.stepMat) || '').trim();
+
+    parsedProjects.push([
+      uIdx,
+      sIdx,
+      tIdx,
+      projName || '(ไม่มีชื่องาน)',
+      budget,
+      allocated,
+      disbursed,
+      pct,
+      stepHireRaw || '-',
+      stepMatRaw || '-'
+    ]);
+  }
+
+  if (parsedProjects.length === 0) {
+    throw new Error('ไม่พบแถวข้อมูลโครงการในชีต (กรุณาตรวจสอบชื่อแท็บชีตหรือโครงสร้างคอลัมน์)');
+  }
+
+  return {
+    units: unitList,
+    projects: parsedProjects,
+    dateText,
+    cancelledCount: cancelledCnt
+  };
+}
+
+// =====================================================================
+// การดึงข้อมูลสดจาก Google Sheet (JSONP gviz/tq) หรือ Apps Script Web App
+// =====================================================================
+function extractSheetId(input) {
+  const s = String(input || '').trim();
+  const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (m) return m[1];
+  const m2 = s.match(/[?&]id=([a-zA-Z0-9-_]+)/);
+  if (m2) return m2[1];
+  if (/^[a-zA-Z0-9-_]{20,}$/.test(s)) return s;
+  return null;
+}
+
+function normalizeUrl(url) {
+  return String(url || '').trim().replace(/^https?:\/\//i, m => m.toLowerCase());
+}
+
+function isAppsScriptUrl(url) {
+  return normalizeUrl(url).toLowerCase().includes('script.google.com/macros/');
+}
+
+function fetchGvizJsonp(sheetId, tabName) {
+  return new Promise((resolve, reject) => {
+    const cbName = '__rid11GvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    let done = false;
+    const script = document.createElement('script');
+
+    const cleanup = () => {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+    };
+
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      cleanup();
+      reject(new Error('หมดเวลาเชื่อมต่อ (ไฟล์อาจยังเป็น .xlsx ที่ยังไม่ได้แปลงเป็น Google ชีต หรือยังไม่ได้เปิดแชร์เป็นทุกคนที่มีลิงก์)'));
+    }, 9000);
+
+    window[cbName] = (resp) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cleanup();
+      if (!resp || resp.status === 'error') {
+        const msg = resp && resp.errors && resp.errors[0] ? resp.errors[0].detailed_message || resp.errors[0].message : 'Google Sheet ส่งกลับข้อผิดพลาด';
+        reject(new Error(msg));
+        return;
+      }
+      resolve(resp);
+    };
+
+    script.onerror = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cleanup();
+      reject(new Error('Google ปฏิเสธการดึงข้อมูลสด (ไฟล์ต้นทางยังเป็น Excel .xlsx — ต้องกด ไฟล์ > บันทึกเป็น Google ชีต ก่อน)'));
+    };
+
+    const sheetParam = tabName ? `&sheet=${encodeURIComponent(tabName)}` : '';
+    const tqx = encodeURIComponent(`out:json;responseHandler:${cbName}`);
+    script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=${tqx}&headers=0${sheetParam}&_t=${Date.now()}`;
+    document.head.appendChild(script);
+  });
+}
+
+function fetchAppsScriptJsonp(scriptUrl, tabName) {
+  return new Promise((resolve, reject) => {
+    const cbName = '__rid11GasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    let done = false;
+    const script = document.createElement('script');
+    const cleanup = () => {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+    };
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      cleanup();
+      reject(new Error('หมดเวลาเชื่อมต่อ Apps Script Web App'));
+    }, 12000);
+    window[cbName] = (payload) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve(payload);
+    };
+    script.onerror = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cleanup();
+      reject(new Error('ไม่สามารถโหลดข้อมูลจาก Apps Script ได้ (ตรวจสอบสิทธิ์ Deploy เป็น ทุกคน / Anyone)'));
+    };
+    const sep = scriptUrl.includes('?') ? '&' : '?';
+    const tabParam = tabName ? `&tab=${encodeURIComponent(tabName)}` : '';
+    script.src = `${scriptUrl}${sep}callback=${cbName}${tabParam}&_t=${Date.now()}`;
+    document.head.appendChild(script);
+  });
+}
+
+async function fetchAppsScriptData(scriptUrl, tabName) {
+  const cleanUrl = normalizeUrl(scriptUrl);
+  const sep = cleanUrl.includes('?') ? '&' : '?';
+  const tabParam = tabName ? `&tab=${encodeURIComponent(tabName)}` : '';
+  let json = null;
+  try {
+    const res = await fetch(`${cleanUrl}${sep}_t=${Date.now()}${tabParam}`, { redirect: 'follow' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    json = await res.json();
+  } catch (fetchErr) {
+    // Fallback เป็น JSONP อัตโนมัติ (รองรับการเปิดไฟล์ HTML แบบ file:// บนเครื่องโดยตรง)
+    json = await fetchAppsScriptJsonp(cleanUrl, tabName);
+  }
+  if (json && json.error) throw new Error(json.error);
+  if (Array.isArray(json)) return json;
+  if (json && Array.isArray(json.rows)) return json.rows;
+  if (json && Array.isArray(json.data)) return json.data;
+  throw new Error('รูปแบบข้อมูลจาก Apps Script ไม่ถูกต้อง (ต้องส่งกลับเป็น Array ของแถวข้อมูล)');
+}
+
+function getSavedConfig() {
+  // 1) รองรับ URL Query Param เช่น ?sheet=...&tab=...
+  const params = new URLSearchParams(window.location.search);
+  const qSheet = params.get('sheet') || params.get('url');
+  const qTab = params.get('tab');
+
+  let saved = { url: DEFAULT_SHEET_URL, tab: DEFAULT_SHEET_TAB, autoRefresh: DEFAULT_AUTO_REFRESH_SEC };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.url) saved = { ...saved, ...parsed };
+    }
+  } catch (e) {}
+
+  if (qSheet) saved.url = qSheet;
+  if (qTab !== null) saved.tab = qTab;
+  return saved;
+}
+
+function setSyncUI(state, text, metaText='') {
+  const pill = document.getElementById('syncPill');
+  pill.className = 'sync-pill ' + state;
+  document.getElementById('syncText').textContent = text;
+  document.getElementById('lastUpdatedMeta').textContent = metaText;
+}
+
+function scheduleAutoRefresh(seconds) {
+  if (autoRefreshTimer) {
+    clearInterval(autoRefreshTimer);
+    autoRefreshTimer = null;
+  }
+  const sec = Number(seconds || 0);
+  if (sec > 0) {
+    autoRefreshTimer = setInterval(() => loadLiveData(false), sec * 1000);
+  }
+}
+
+async function loadLiveData(isManual=false) {
+  const cfg = getSavedConfig();
+  const btn = document.getElementById('btnRefreshData');
+  const warnBox = document.getElementById('xlsxWarning');
+  const warnMsg = document.getElementById('xlsxWarningMsg');
+
+  btn.disabled = true;
+  setSyncUI('loading', isManual ? 'กำลังรีเฟรชข้อมูลล่าสุดจาก Google Sheet...' : 'กำลังเชื่อมต่อ Google Sheet...');
+
+  try {
+    let parsed = null;
+    if (isAppsScriptUrl(cfg.url)) {
+      const matrix = await fetchAppsScriptData(cfg.url, cfg.tab);
+      parsed = parseSheetMatrix(matrix, false);
+    } else {
+      const sheetId = extractSheetId(cfg.url);
+      if (!sheetId) throw new Error('ไม่พบรหัส Google Sheet ในลิงก์ที่ตั้งค่าไว้');
+      const gviz = await fetchGvizJsonp(sheetId, cfg.tab);
+      const rows = (gviz.table && gviz.table.rows) ? gviz.table.rows : [];
+      parsed = parseSheetMatrix(rows, true);
+    }
+
+    UNITS = parsed.units;
+    PROJECTS = parsed.projects;
+    DATA_DATE_TEXT = parsed.dateText;
+    CANCELLED_COUNT = parsed.cancelledCount;
+
+    renderEntireDashboard();
+    warnBox.classList.remove('show');
+    const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const modeTxt = isAppsScriptUrl(cfg.url) ? 'เชื่อมต่อ Apps Script สดสำเร็จ' : 'เชื่อมต่อ Google Sheet สดสำเร็จ';
+    setSyncUI('live', `${modeTxt} (${PROJECTS.length} รายการ)`, `ซิงก์ล่าสุดเวลา ${nowStr} น.`);
+  } catch (err) {
+    // Fallback ใช้ข้อมูลสำรอง
+    UNITS = [...FALLBACK_UNITS];
+    PROJECTS = [...FALLBACK_PROJECTS];
+    DATA_DATE_TEXT = FALLBACK_DATE_TEXT;
+    CANCELLED_COUNT = FALLBACK_CANCELLED_COUNT;
+    renderEntireDashboard();
+
+    const errText = err && err.message ? err.message : String(err);
+    setSyncUI('fallback', 'กำลังแสดงข้อมูลสำรอง (ยังไม่ได้เชื่อมต่อสด)', 'คลิก "ตั้งค่า Google Sheet" เพื่อใส่ลิงก์ชีตใหม่');
+    warnMsg.innerHTML = `${escapeHtml(errText)} — หากปิดแชร์สาธารณะของไฟล์ Google Sheet ไว้ กรุณานำลิงก์ <b>Google Apps Script Web App (/exec)</b> มาวางที่ปุ่ม "ตั้งค่า Google Sheet" เพื่อดึงข้อมูลสดแบบส่วนตัว`;
+    warnBox.classList.add('show');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// =====================================================================
+// แสดงผลแดชบอร์ดทั้งหมดแบบไดนามิก (KPI + ตาราง + หมายเหตุ + ข้อสั่งการ)
+// =====================================================================
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtMill(n) {
+  return (Number(n || 0) / 1e6).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function renderStepPill(stepText) {
+  if (!stepText || stepText === '-') return '<span class="step-empty">-</span>';
+  let cls = 'step-other';
+  if (stepText.includes('สัญญา') || stepText.includes('ข้อผูกพัน')) cls = 'step-contract';
+  else if (stepText.includes('อนุมัติรับราคา')) cls = 'step-approve';
+  else if (stepText.includes('ประกาศ')) cls = 'step-announce';
+  else if (stepText.includes('อนุมัติแผน')) cls = 'step-plan';
+  return `<span class="step-pill ${cls}">${escapeHtml(stepText)}</span>`;
+}
+
+function filterProjects(unitIdx, filterKey) {
+  return PROJECTS.filter(p => {
+    if (unitIdx !== 'ALL' && p[0] !== unitIdx) return false;
+    switch (filterKey) {
+      case 'PRB_ALL': return p[1] === 0;
+      case 'PRB_1YR': return p[1] === 0 && p[2] === 0;
+      case 'PRB_LT10': return p[1] === 0 && p[2] === 0 && p[4] < 10000000;
+      case 'PRB_LT10_ZERO': return p[1] === 0 && p[2] === 0 && p[4] < 10000000 && p[6] === 0;
+      case 'PRB_GE10': return p[1] === 0 && p[2] === 0 && p[4] >= 10000000;
+      case 'PRB_GE10_ZERO': return p[1] === 0 && p[2] === 0 && p[4] >= 10000000 && p[6] === 0;
+      case 'PRB_1YR_ZERO': return p[1] === 0 && p[2] === 0 && p[6] === 0;
+      case 'PRB_CONT': return p[1] === 0 && p[2] !== 0;
+      case 'KAN_ALL': return p[1] === 1;
+      case 'KAN_LT50': return p[1] === 1 && p[7] < 50;
+      case 'CENTRAL_KAN': return p[1] === 2;
+      case 'REVOLVING': return p[1] === 3;
+      default: return true;
+    }
+  });
+}
+
+const FILTER_LABELS = {
+  'PRB_ALL': 'งบประมาณรายจ่ายประจำปี (พ.ร.บ.) (2570) ทั้งหมด',
+  'PRB_LT10': 'พ.ร.บ. 2570 | งานปีเดียว วงเงินต่ำกว่า 10 ล้านบาท',
+  'PRB_LT10_ZERO': 'พ.ร.บ. 2570 | งานปีเดียว วงเงินต่ำกว่า 10 ล้านบาท (ยังไม่มีเบิก)',
+  'PRB_GE10': 'พ.ร.บ. 2570 | งานปีเดียว วงเงิน 10 ล้านบาทขึ้นไป',
+  'PRB_GE10_ZERO': 'พ.ร.บ. 2570 | งานปีเดียว วงเงิน 10 ล้านบาทขึ้นไป (ยังไม่มีเบิก)',
+  'PRB_1YR_ZERO': 'พ.ร.บ. 2570 | งานปีเดียว ทั้งหมดที่ยังไม่มีเบิก',
+  'PRB_CONT': 'พ.ร.บ. 2570 | งานต่อเนื่องเดิม / งานต่อเนื่องใหม่',
+  'KAN_ALL': 'งบ พ.ร.บ. ที่กันไว้เบิกเหลื่อมปี (2570) [กันเหลื่อม] ทั้งหมด',
+  'KAN_LT50': 'งบ พ.ร.บ. ที่กันไว้เบิกเหลื่อมปี (2570) [กันเหลื่อม] เบิกจ่ายไม่ถึงร้อยละ 50',
+  'CENTRAL_KAN': 'งบกลาง ที่กันไว้เบิกเหลื่อมปี (2570)',
+  'REVOLVING': 'เงินทุนหมุนเวียนเพื่อการชลประทาน (2570)'
+};
+
+function makeCellBtn(count, amt, unitIdx, filterKey, cls, isTotal=false) {
+  if (count === 0) return '-';
+  const btnCls = isTotal ? 'job-btn job-btn-total' : `job-btn ${cls}`;
+  const amtHtml = amt !== null ? ` <span class="amt-text">/ ${fmtMill(amt)} ลบ.</span>` : '';
+  return `<button class="${btnCls}" onclick="openModal(${unitIdx === 'ALL' ? "'ALL'" : unitIdx}, '${filterKey}')" title="คลิกเพื่อแสดงรายการงาน ${count} งาน">${count} งาน</button>${amtHtml}`;
+}
+
+function makeZeroBtn(count, unitIdx, filterKey, isTotal=false) {
+  if (count === 0) return '-';
+  if (isTotal) {
+    return `<button class="job-btn job-btn-total" onclick="openModal('ALL', '${filterKey}')" title="คลิกเพื่อแสดงรายการงาน ${count} งาน">${count} งาน</button>`;
+  }
+  return `<button class="job-btn job-btn-warn" onclick="openModal(${unitIdx}, '${filterKey}')" title="คลิกเพื่อแสดงรายการงานที่ยังไม่มีเบิก ${count} งาน">${count} งาน</button>`;
+}
+
+function sumBudget(arr) {
+  return arr.reduce((s, p) => s + p[4], 0);
+}
+
+function renderEntireDashboard() {
+  const prbAll = filterProjects('ALL', 'PRB_ALL');
+  const prb1yr = filterProjects('ALL', 'PRB_1YR');
+  const prbCont = filterProjects('ALL', 'PRB_CONT');
+  const tLt10 = filterProjects('ALL', 'PRB_LT10');
+  const tLt10z = filterProjects('ALL', 'PRB_LT10_ZERO');
+  const tGe10 = filterProjects('ALL', 'PRB_GE10');
+  const tGe10z = filterProjects('ALL', 'PRB_GE10_ZERO');
+  const tKan = filterProjects('ALL', 'KAN_ALL');
+  const tKan50 = filterProjects('ALL', 'KAN_LT50');
+  const revAll = filterProjects('ALL', 'REVOLVING');
+  const centralKan = filterProjects('ALL', 'CENTRAL_KAN');
+
+  // 1) อัปเดต 5 KPI Cards
+  document.getElementById('kpiPrbVal').textContent = `${prbAll.length} งาน / ${fmtMill(sumBudget(prbAll))} ล้านบาท`;
+  document.getElementById('kpiPrbSub').textContent = `งานปีเดียว ${prb1yr.length} งาน (${fmtMill(sumBudget(prb1yr))} ลบ.) | ต่อเนื่อง ${prbCont.length} งาน (${fmtMill(sumBudget(prbCont))} ลบ.)`;
+
+  document.getElementById('kpiLt10Val').textContent = `${tLt10.length} งาน / ${fmtMill(sumBudget(tLt10))} ล้านบาท`;
+  document.getElementById('kpiLt10Sub').innerHTML = `ยังไม่มีเบิก: <b>${tLt10z.length} งาน</b> | เร่งเบิกจบใน 31 ธ.ค. 69`;
+
+  document.getElementById('kpiGe10Val').textContent = `${tGe10.length} งาน / ${fmtMill(sumBudget(tGe10))} ล้านบาท`;
+  document.getElementById('kpiGe10Sub').innerHTML = `ยังไม่มีเบิก: <b>${tGe10z.length} งาน</b> | Front Load &ge; 30% ใน 31 ธ.ค. 69`;
+
+  document.getElementById('kpiKanVal').textContent = `${tKan.length} งาน / ${fmtMill(sumBudget(tKan))} ล้านบาท`;
+  document.getElementById('kpiKanSub').innerHTML = `เบิกจ่าย &lt; 50%: <b>${tKan50.length} งาน</b> (${fmtMill(sumBudget(tKan50))} ลบ.) | เร่งเบิกจบใน มี.ค. 70`;
+
+  // 2) อัปเดตป้ายตัวเลขในกรอบข้อกำหนดด้านขวามือ
+  document.getElementById('badgeLt10Zero').textContent = `${tLt10z.length} งาน`;
+  document.getElementById('badgeGe10Zero').textContent = `${tGe10z.length} งาน`;
+  document.getElementById('badgeKanLt50').textContent = `${tKan50.length} งาน / ${fmtMill(sumBudget(tKan50))} ลบ.`;
+  document.getElementById('badge1YrZero').textContent = `${tLt10z.length + tGe10z.length} งาน`;
+  document.getElementById('txt1YrZeroSplit').innerHTML = `&lt;10 ลบ. ${tLt10z.length} งาน / &ge;10 ลบ. ${tGe10z.length} งาน`;
+  document.getElementById('badgeKanLt50Short').textContent = `${tKan50.length} งาน`;
+
+  // 3) หาหน่วยงานที่มีงานต่อเนื่อง (เพื่อใส่ดอกจัน * อัตโนมัติ)
+  const starUnits = new Set(prbCont.map(p => p[0]));
+
+  // 4) สร้างตารางหน่วยงาน (17 หน่วยงานหลัก + หน่วยงานเพิ่มเติมถ้ามีงาน พ.ร.บ.70 หรือ กันเหลื่อม)
+  const displayUnitIndices = [];
+  for (let i = 0; i < UNITS.length; i++) {
+    if (i < 17) {
+      displayUnitIndices.push(i);
+    } else {
+      const hasMain = filterProjects(i, 'PRB_ALL').length > 0 || filterProjects(i, 'KAN_ALL').length > 0;
+      if (hasMain) displayUnitIndices.push(i);
+    }
+  }
+
+  const tbody = document.getElementById('tableBody');
+  let htmlRows = '';
+  displayUnitIndices.forEach((uIdx, rowNum) => {
+    const lt10 = filterProjects(uIdx, 'PRB_LT10');
+    const lt10z = filterProjects(uIdx, 'PRB_LT10_ZERO');
+    const ge10 = filterProjects(uIdx, 'PRB_GE10');
+    const ge10z = filterProjects(uIdx, 'PRB_GE10_ZERO');
+    const kan = filterProjects(uIdx, 'KAN_ALL');
+    const kan50 = filterProjects(uIdx, 'KAN_LT50');
+
+    const star = starUnits.has(uIdx) ? '*' : '';
+    const zeroLtCell = lt10.length === 0 ? '-' : (lt10z.length === 0 ? '<span style="color:#64748b;">0</span>' : makeZeroBtn(lt10z.length, uIdx, 'PRB_LT10_ZERO'));
+    const zeroGeCell = ge10.length === 0 ? '-' : (ge10z.length === 0 ? '<span style="color:#64748b;">0</span>' : makeZeroBtn(ge10z.length, uIdx, 'PRB_GE10_ZERO'));
+
+    htmlRows += `<tr>
+      <td><b>${rowNum + 1}. ${escapeHtml(UNITS[uIdx])}${star}</b></td>
+      <td>${makeCellBtn(lt10.length, sumBudget(lt10), uIdx, 'PRB_LT10', 'job-btn-teal')}</td>
+      <td>${zeroLtCell}</td>
+      <td>${makeCellBtn(ge10.length, sumBudget(ge10), uIdx, 'PRB_GE10', 'job-btn-amber')}</td>
+      <td>${zeroGeCell}</td>
+      <td>${makeCellBtn(kan.length, sumBudget(kan), uIdx, 'KAN_ALL', 'job-btn-red')}</td>
+      <td>${makeCellBtn(kan50.length, sumBudget(kan50), uIdx, 'KAN_LT50', 'job-btn-warn')}</td>
+    </tr>`;
+  });
+  tbody.innerHTML = htmlRows;
+
+  // 5) แถวรวมทั้งสิ้น
+  document.getElementById('tableFoot').innerHTML = `<tr>
+    <td>รวมทั้งสิ้น (งานปีเดียว / กันเหลื่อม)</td>
+    <td>${makeCellBtn(tLt10.length, sumBudget(tLt10), 'ALL', 'PRB_LT10', '', true)}</td>
+    <td>${makeZeroBtn(tLt10z.length, 'ALL', 'PRB_LT10_ZERO', true)}</td>
+    <td>${makeCellBtn(tGe10.length, sumBudget(tGe10), 'ALL', 'PRB_GE10', '', true)}</td>
+    <td>${makeZeroBtn(tGe10z.length, 'ALL', 'PRB_GE10_ZERO', true)}</td>
+    <td>${makeCellBtn(tKan.length, sumBudget(tKan), 'ALL', 'KAN_ALL', '', true)}</td>
+    <td>${makeCellBtn(tKan50.length, sumBudget(tKan50), 'ALL', 'KAN_LT50', '', true)}</td>
+  </tr>`;
+
+  // 6) หมายเหตุใต้ตารางแบบไดนามิก
+  const contByUnit = {};
+  prbCont.forEach(p => {
+    const uName = UNITS[p[0]];
+    if (!contByUnit[uName]) contByUnit[uName] = { cnt: 0, sum: 0 };
+    contByUnit[uName].cnt++;
+    contByUnit[uName].sum += p[4];
+  });
+  const contDesc = Object.entries(contByUnit).map(([u, v]) => `${u} ${v.cnt} งาน (${fmtMill(v.sum)} ลบ.)`).join(', ');
+
+  const rid11Idx = UNITS.indexOf('สำนักงานชลประทานที่ 11');
+  const revRid11 = rid11Idx !== -1 ? revAll.filter(p => p[0] === rid11Idx) : [];
+
+  document.getElementById('tableFootnote').innerHTML = `
+    *หมายเหตุ: 1) ข้อมูลระบบติดตาม ${escapeHtml(DATA_DATE_TEXT)} (ไม่รวมรายการยกเลิก ${CANCELLED_COUNT} รายการ)
+    2) งบ พ.ร.บ. 2570 มีงานต่อเนื่องอีก <button class="fn-link" onclick="openModal('ALL', 'PRB_CONT')">${prbCont.length} งาน (${fmtMill(sumBudget(prbCont))} ลบ.)</button>${contDesc ? ': ' + escapeHtml(contDesc) : ''}
+    3) สำนักงานชลประทานที่ 11 มีเฉพาะ <button class="fn-link" onclick="openModal('ALL', 'REVOLVING')">เงินทุนหมุนเวียนฯ ${revAll.length} งาน (${fmtMill(sumBudget(revAll))} ลบ. / สชป.11 ${revRid11.length} งาน)</button> และไม่รวม <button class="fn-link" onclick="openModal('ALL', 'CENTRAL_KAN')">งบกลางกันเหลื่อม ${centralKan.length} งาน (${fmtMill(sumBudget(centralKan))} ลบ.)</button>
+  `;
+
+  // 7) Footer วันที่
+  document.getElementById('footerLeft').textContent = `รายงานการประชุมสำนักงานชลประทานที่ 11 | ข้อมูลระบบติดตาม ${DATA_DATE_TEXT}`;
+}
+
+// =====================================================================
+// Modal รายละเอียดโครงการ & Settings & Export รูปภาพ / CSV
+// =====================================================================
+function openModal(unitIdx, filterKey) {
+  currentFiltered = filterProjects(unitIdx, filterKey);
+  const unitName = unitIdx === 'ALL' ? 'ทุกหน่วยงาน สชป.11' : UNITS[unitIdx];
+
+  document.getElementById('modalTitle').textContent = unitName;
+  document.getElementById('modalSubtitle').textContent = FILTER_LABELS[filterKey] || '';
+  document.getElementById('modalSearch').value = '';
+
+  const sBudget = currentFiltered.reduce((s, p) => s + p[4], 0);
+  const sAlloc = currentFiltered.reduce((s, p) => s + p[5], 0);
+  const sDisb = currentFiltered.reduce((s, p) => s + p[6], 0);
+  const overallPct = sBudget > 0 ? (sDisb / sBudget) * 100 : 0;
+
+  document.getElementById('modalSummary').innerHTML = `
+    <div class="ms-box">
+      <div class="ms-label">จำนวนงานทั้งหมด</div>
+      <div class="ms-val">${currentFiltered.length} งาน</div>
+    </div>
+    <div class="ms-box">
+      <div class="ms-label">รวมวงเงินงบประมาณ (บาท)</div>
+      <div class="ms-val">${fmtNum(sBudget)}</div>
+    </div>
+    <div class="ms-box">
+      <div class="ms-label">รวมวงเงินได้รับการโอนจัดสรร (บาท)</div>
+      <div class="ms-val" style="color:#0e7490;">${fmtNum(sAlloc)}</div>
+    </div>
+    <div class="ms-box">
+      <div class="ms-label">รวมวงเงินเบิกจ่าย (บาท)</div>
+      <div class="ms-val" style="color:#15803d;">${fmtNum(sDisb)} <span style="font-size:12.5px;color:#475569;">(${overallPct.toFixed(2)}%)</span></div>
+    </div>
+  `;
+
+  renderModalRows();
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function renderModalRows() {
+  const q = document.getElementById('modalSearch').value.trim().toLowerCase();
+  const list = q ? currentFiltered.filter(p =>
+    p[3].toLowerCase().includes(q) ||
+    UNITS[p[0]].toLowerCase().includes(q) ||
+    p[8].toLowerCase().includes(q) ||
+    p[9].toLowerCase().includes(q)
+  ) : currentFiltered;
+
+  const tbody = document.getElementById('modalTableBody');
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b;">ไม่พบรายการที่ตรงกับคำค้นหา</td></tr>';
+    return;
+  }
+
+  let rowsHtml = '';
+  list.forEach((p, idx) => {
+    const pctCls = p[7] === 0 ? 'pct-zero' : (p[7] < 50 ? 'pct-low' : 'pct-ok');
+    rowsHtml += `<tr>
+      <td class="center" style="font-weight:700;color:#475569;">${idx + 1}</td>
+      <td>
+        <div class="unit-tag">${escapeHtml(UNITS[p[0]])}</div>
+        <div style="font-weight:600;color:#0f172a;">${escapeHtml(p[3])}</div>
+      </td>
+      <td class="center">${renderStepPill(p[8])}</td>
+      <td class="center">${renderStepPill(p[9])}</td>
+      <td class="num" style="font-weight:700;">${fmtNum(p[4])}</td>
+      <td class="num" style="color:#0e7490;font-weight:600;">${fmtNum(p[5])}</td>
+      <td class="num" style="color:#15803d;font-weight:700;">${fmtNum(p[6])}</td>
+      <td class="num"><span class="pct-pill ${pctCls}">${p[7].toFixed(2)}%</span></td>
+    </tr>`;
+  });
+  tbody.innerHTML = rowsHtml;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function closeModal() { document.getElementById('detailModal').classList.remove('open'); }
+
+function openSettingsModal() {
+  const cfg = getSavedConfig();
+  document.getElementById('cfgUrl').value = cfg.url || '';
+  document.getElementById('cfgSheetName').value = cfg.tab || '';
+  document.getElementById('cfgAutoRefresh').value = String(cfg.autoRefresh || 0);
+  document.getElementById('settingsModal').classList.add('open');
+}
+
+function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('open'); }
+
+function saveSettingsAndReload() {
+  const url = normalizeUrl(document.getElementById('cfgUrl').value);
+  const tab = document.getElementById('cfgSheetName').value.trim();
+  const autoRefresh = Number(document.getElementById('cfgAutoRefresh').value || 0);
+  if (!url) {
+    alert('กรุณากรอกลิงก์ Google Sheet หรือ Apps Script Web App URL');
+    return;
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ url, tab, autoRefresh }));
+  } catch (e) {}
+  scheduleAutoRefresh(autoRefresh);
+  closeSettingsModal();
+  loadLiveData(true);
+}
+
+function resetSettings() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  document.getElementById('cfgUrl').value = DEFAULT_SHEET_URL;
+  document.getElementById('cfgSheetName').value = DEFAULT_SHEET_TAB;
+  document.getElementById('cfgAutoRefresh').value = String(DEFAULT_AUTO_REFRESH_SEC);
+}
+
+function openPreviewModal() {
+  if (!lastExportDataUrl) return;
+  document.getElementById('previewImgTag').src = lastExportDataUrl;
+  document.getElementById('previewModal').classList.add('open');
+}
+
+function closePreviewModal() { document.getElementById('previewModal').classList.remove('open'); }
+
+function downloadLastImage() {
+  if (!lastExportDataUrl) return;
+  const a = document.createElement('a');
+  a.href = lastExportDataUrl;
+  a.download = lastExportFilename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function ensureHtml2Canvas() {
+  return new Promise((resolve, reject) => {
+    if (typeof window.html2canvas === 'function') {
+      resolve(window.html2canvas);
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    s.onload = () => typeof window.html2canvas === 'function' ? resolve(window.html2canvas) : reject(new Error('ไม่สามารถโหลดตัวสร้างรูปภาพได้'));
+    s.onerror = () => reject(new Error('กรุณาเชื่อมต่ออินเทอร์เน็ตเพื่อโหลดตัวสร้างรูปภาพ'));
+    document.head.appendChild(s);
+  });
+}
+
+function buildExportSlideDOM() {
+  const prbAll = filterProjects('ALL', 'PRB_ALL');
+  const prb1yr = filterProjects('ALL', 'PRB_1YR');
+  const prbCont = filterProjects('ALL', 'PRB_CONT');
+  const tLt10 = filterProjects('ALL', 'PRB_LT10');
+  const tLt10z = filterProjects('ALL', 'PRB_LT10_ZERO');
+  const tGe10 = filterProjects('ALL', 'PRB_GE10');
+  const tGe10z = filterProjects('ALL', 'PRB_GE10_ZERO');
+  const tKan = filterProjects('ALL', 'KAN_ALL');
+  const tKan50 = filterProjects('ALL', 'KAN_LT50');
+  const revAll = filterProjects('ALL', 'REVOLVING');
+  const centralKan = filterProjects('ALL', 'CENTRAL_KAN');
+
+  const starUnits = new Set(prbCont.map(p => p[0]));
+  const displayUnitIndices = [];
+  for (let i = 0; i < UNITS.length; i++) {
+    if (i < 17) {
+      displayUnitIndices.push(i);
+    } else {
+      const hasMain = filterProjects(i, 'PRB_ALL').length > 0 || filterProjects(i, 'KAN_ALL').length > 0;
+      if (hasMain) displayUnitIndices.push(i);
+    }
+  }
+
+  // สร้างแถวตารางแบบข้อความล้วน (ไม่มีกรอบปุ่ม) พอดีกับตัวหนังสือทุกช่อง
+  let rowsHtml = '';
+  displayUnitIndices.forEach((uIdx, rowNum) => {
+    const lt10 = filterProjects(uIdx, 'PRB_LT10');
+    const lt10z = filterProjects(uIdx, 'PRB_LT10_ZERO');
+    const ge10 = filterProjects(uIdx, 'PRB_GE10');
+    const ge10z = filterProjects(uIdx, 'PRB_GE10_ZERO');
+    const kan = filterProjects(uIdx, 'KAN_ALL');
+    const kan50 = filterProjects(uIdx, 'KAN_LT50');
+    const star = starUnits.has(uIdx) ? '*' : '';
+
+    const cLt10 = lt10.length > 0 ? `${lt10.length} งาน / ${fmtMill(sumBudget(lt10))} ลบ.` : '-';
+    const cLt10z = lt10.length === 0 ? '-' : `${lt10z.length}`;
+    const cGe10 = ge10.length > 0 ? `${ge10.length} งาน / ${fmtMill(sumBudget(ge10))} ลบ.` : '-';
+    const cGe10z = ge10.length === 0 ? '-' : `${ge10z.length}`;
+    const cKan = kan.length > 0 ? `${kan.length} งาน / ${fmtMill(sumBudget(kan))} ลบ.` : '-';
+    const cKan50 = kan50.length > 0 ? `${kan50.length} งาน / ${fmtMill(sumBudget(kan50))} ลบ.` : '-';
+
+    rowsHtml += `<tr>
+      <td>${rowNum + 1}. ${escapeHtml(UNITS[uIdx])}${star}</td>
+      <td class="${lt10.length === 0 ? 'exp-muted' : ''}">${cLt10}</td>
+      <td class="${lt10.length === 0 ? 'exp-muted' : (lt10z.length > 0 ? 'exp-zero-hi' : '')}">${cLt10z}</td>
+      <td class="${ge10.length === 0 ? 'exp-muted' : ''}">${cGe10}</td>
+      <td class="${ge10.length === 0 ? 'exp-muted' : (ge10z.length > 0 ? 'exp-zero-hi' : '')}">${cGe10z}</td>
+      <td class="${kan.length === 0 ? 'exp-muted' : ''}">${cKan}</td>
+      <td class="${kan50.length === 0 ? 'exp-muted' : ''}">${cKan50}</td>
+    </tr>`;
+  });
+
+  // หมายเหตุ 3 บรรทัดกระชับเหมือนสไลด์ตัวอย่าง
+  const contByUnit = {};
+  prbCont.forEach(p => {
+    const uName = UNITS[p[0]];
+    if (!contByUnit[uName]) contByUnit[uName] = { cnt: 0, sum: 0 };
+    contByUnit[uName].cnt++;
+    contByUnit[uName].sum += p[4];
+  });
+  const contDesc = Object.entries(contByUnit).map(([u, v]) => `${u} ${v.cnt} งาน (${fmtMill(v.sum)} ลบ.)`).join(', ');
+  const rid11Idx = UNITS.indexOf('สำนักงานชลประทานที่ 11');
+  const revRid11 = rid11Idx !== -1 ? revAll.filter(p => p[0] === rid11Idx) : [];
+
+  const warnIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#facc15" stroke="#78350f" stroke-width="1.8" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13" stroke="#78350f" stroke-width="2.2"></line><circle cx="12" cy="17" r="1" fill="#78350f"></circle></svg>`;
+  const alertRedSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#dc2626" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><rect x="11" y="9" width="2" height="5" fill="#fff"></rect><circle cx="12" cy="17" r="1.2" fill="#fff"></circle></svg>`;
+  const pinBlueSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#dc2626" style="flex-shrink:0;"><circle cx="12" cy="8" r="5" fill="#ef4444"/><path d="M12 13L12 22" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+  const boltGoldSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#fde047" style="flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`;
+
+  const slide = document.createElement('div');
+  slide.className = 'exp-slide';
+  slide.innerHTML = `
+    <!-- Top Header -->
+    <div class="exp-header">
+      <div class="exp-header-left">
+        <div class="exp-emblem">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="29" stroke="#0f2c59" stroke-width="3" fill="#eff6ff"/>
+            <path d="M12 38C18 33 24 43 32 38C40 33 46 43 52 38" stroke="#0e7490" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M14 46C20 41 25 50 32 46C39 41 44 50 50 46" stroke="#1d4ed8" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M32 11L20 29H44L32 11Z" fill="#f59e0b" stroke="#0f2c59" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="exp-sub">สำนักงานชลประทานที่ 11 กรมชลประทาน | ระเบียบวาระที่ 2 : เรื่องเพื่อทราบ</div>
+          <div class="exp-title">สรุปผลการบริหารงบประมาณรายจ่าย พ.ศ. 2570 และงบกันไว้เบิกเหลื่อมปี แยกตามหน่วยงานและข้อกำหนดเร่งรัด</div>
+        </div>
+      </div>
+      <div class="exp-badge">
+        <strong>วาระ 2.2 แนวทางเร่งรัดการเบิกจ่ายและใช้จ่ายงบประมาณ</strong>
+        อ้างอิง: หนังสือ กผง 04/6632/2569, กค 0412.4/ว764, นร 0702/ว29<br>
+        จัดทำโดย: ส่วนแผนงาน ฝ่ายติดตามและประเมินผล สชป.11
+      </div>
+    </div>
+
+    <!-- 5 KPI Cards -->
+    <div class="exp-kpi-row">
+      <div class="exp-kpi k-navy">
+        <div class="exp-kpi-lbl">งบประมาณรายจ่ายประจำปี (พ.ร.บ.) (2570)</div>
+        <div class="exp-kpi-val">${prbAll.length} งาน / ${fmtMill(sumBudget(prbAll))} ล้านบาท</div>
+        <div class="exp-kpi-sub">งานปีเดียว ${prb1yr.length} งาน (${fmtMill(sumBudget(prb1yr))} ลบ.) | ต่อเนื่อง ${prbCont.length} งาน (${fmtMill(sumBudget(prbCont))} ลบ.)</div>
+      </div>
+      <div class="exp-kpi k-teal">
+        <div class="exp-kpi-lbl">พ.ร.บ. 2570 งานปีเดียว &lt; 10 ลบ.</div>
+        <div class="exp-kpi-val">${tLt10.length} งาน / ${fmtMill(sumBudget(tLt10))} ล้านบาท</div>
+        <div class="exp-kpi-sub">ยังไม่มีเบิก: ${tLt10z.length} งาน | เร่งเบิกจบใน 31 ธ.ค. 69</div>
+      </div>
+      <div class="exp-kpi k-amber">
+        <div class="exp-kpi-lbl">พ.ร.บ. 2570 งานปีเดียว &ge; 10 ลบ.</div>
+        <div class="exp-kpi-val">${tGe10.length} งาน / ${fmtMill(sumBudget(tGe10))} ล้านบาท</div>
+        <div class="exp-kpi-sub">ยังไม่มีเบิก: ${tGe10z.length} งาน | Front Load &ge; 30% ใน 31 ธ.ค. 69</div>
+      </div>
+      <div class="exp-kpi k-red">
+        <div class="exp-kpi-lbl">งบ พ.ร.บ. ที่กันไว้เบิกเหลื่อมปี (2570)</div>
+        <div class="exp-kpi-val">${tKan.length} งาน / ${fmtMill(sumBudget(tKan))} ล้านบาท</div>
+        <div class="exp-kpi-sub">เบิกจ่าย &lt; 50%: ${tKan50.length} งาน (${fmtMill(sumBudget(tKan50))} ลบ.) | เร่งเบิกจบใน มี.ค. 70</div>
+      </div>
+      <div class="exp-kpi k-blue">
+        <div class="exp-kpi-lbl">เป้าหมายเบิกจ่ายรวม ปี 2570</div>
+        <div class="exp-kpi-val">ลงทุน 75% | ภาพรวม 93%</div>
+        <div class="exp-kpi-sub">Q1: 39% | Q2: 58% | Q3: 80% | Q4: 93%</div>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Content -->
+    <div class="exp-body">
+      <!-- Left Column: Table -->
+      <div class="exp-col">
+        <div class="exp-bar exp-bar-navy">ตารางสรุปผลการบริหารงบประมาณแยกตามหน่วยงาน (จากคอลัมน์ "ชื่อหน่วยงานระดับโครงการ" และ "แหล่งที่มาของงบประมาณ")</div>
+        <div class="exp-table-box">
+          <table class="exp-table">
+            <thead>
+              <tr>
+                <th rowspan="2">ชื่อหน่วยงานระดับโครงการ<br><span style="font-weight:500;font-size:12px;color:#dbeafe;">(คป. = โครงการชลประทาน / คบ. = โครงการส่งน้ำและบำรุงรักษา)</span></th>
+                <th colspan="2">พ.ร.บ. 2570 งานปีเดียว &lt; 10 ลบ.</th>
+                <th colspan="2">พ.ร.บ. 2570 งานปีเดียว &ge; 10 ลบ.</th>
+                <th colspan="2">งบ พ.ร.บ. ที่กันไว้เบิกเหลื่อมปี (2570) [กันเหลื่อม]</th>
+              </tr>
+              <tr>
+                <th>รวม (งาน / ลบ.)</th>
+                <th>ยังไม่เบิก (งาน)</th>
+                <th>รวม (งาน / ลบ.)</th>
+                <th>ยังไม่เบิก (งาน)</th>
+                <th>ทั้งหมด (งาน / ลบ.)</th>
+                <th>เบิกจ่าย &lt; 50% (งาน / ลบ.)</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr>
+                <td>รวมทั้งสิ้น (งานปีเดียว / กันเหลื่อม)</td>
+                <td>${tLt10.length} งาน / ${fmtMill(sumBudget(tLt10))} ลบ.</td>
+                <td class="exp-tot-gold">${tLt10z.length} งาน</td>
+                <td>${tGe10.length} งาน / ${fmtMill(sumBudget(tGe10))} ลบ.</td>
+                <td class="exp-tot-gold">${tGe10z.length} งาน</td>
+                <td>${tKan.length} งาน / ${fmtMill(sumBudget(tKan))} ลบ.</td>
+                <td class="exp-tot-gold">${tKan50.length} งาน / ${fmtMill(sumBudget(tKan50))} ลบ.</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="exp-footnote">
+          <div><b>*หมายเหตุ:</b> 1) ข้อมูล ${escapeHtml(DATA_DATE_TEXT)} (ไม่รวมรายการยกเลิก ${CANCELLED_COUNT} รายการ)</div>
+          <div>2) พ.ร.บ. 2570 มีงานต่อเนื่องอีก ${prbCont.length} งาน (${fmtMill(sumBudget(prbCont))} ลบ.)${contDesc ? ': ' + escapeHtml(contDesc) : ''}</div>
+          <div>3) สำนักงานชลประทานที่ 11 มีเฉพาะเงินทุนหมุนเวียนฯ ${revRid11.length} งาน (${fmtMill(sumBudget(revRid11))} ลบ. / ทั้งหมด ${revAll.length} งาน ${fmtMill(sumBudget(revAll))} ลบ.) และไม่รวมงบกลางกันเหลื่อม ${centralKan.length} งาน (${fmtMill(sumBudget(centralKan))} ลบ.)</div>
+        </div>
+      </div>
+
+      <!-- Right Column: Strict Directives -->
+      <div class="exp-col">
+        <div class="exp-bar exp-bar-red">${warnIconSvg}<span>ข้อกำหนดและมาตรการเร่งรัดอย่างเคร่งครัด (อ้างอิงกรมชลประทาน / กรมบัญชีกลาง / สำนักงบประมาณ)</span></div>
+        <div class="exp-rules-wrap">
+          <div class="exp-rule-card exp-rule-blue">
+            <div class="exp-rule-hd">${pinBlueSvg}<span>1. งบประมาณรายจ่ายประจำปี (พ.ร.บ.) (2570) [งานปีเดียว] (ห้ามกันเหลื่อมปี)</span></div>
+            <ul class="exp-rule-ul">
+              <li><b>เร่งรัดก่อหนี้ผูกพัน ลงนามในสัญญา และสร้าง PO</b> ในระบบ New GFMIS Thai ให้แล้วเสร็จภายใน <b>31 ธ.ค. 2569</b></li>
+              <li><b>วงเงินต่ำกว่า 10 ล้านบาท (ยังไม่มีเบิก ${tLt10z.length} งาน):</b> เร่งเบิกจ่ายให้แล้วเสร็จภายใน <b>31 ธ.ค. 2569</b> (ไตรมาส 1)</li>
+              <li><b>วงเงิน 10 ล้านบาทขึ้นไป (ยังไม่มีเบิก ${tGe10z.length} งาน):</b> เร่งรัดเบิกจ่าย (Front Load) <b>ไม่น้อยกว่าร้อยละ 30</b> ภายใน 31 ธ.ค. 2569 และแล้วเสร็จทุกรายการภายในสิ้นปีงบประมาณ 2570</li>
+              <li><b>ข้อห้ามเด็ดขาด:</b> งานปีเดียว<b>ต้องไม่มีกันเหลื่อมปีถัดไป</b> (กรมชลประทานไม่อนุมัติให้เสนอกันงบไว้เบิกเหลื่อมปี)</li>
+              <li><b>มาตรการลงโทษ:</b> หากก่อหนี้ผูกพันไม่ทัน 31 มี.ค. 2570 สำนักงบประมาณจะนำไปจัดทำร่าง พ.ร.บ. โอนงบประมาณรายจ่าย</li>
+            </ul>
+            <div class="exp-alert-box">${alertRedSvg}<span>หากก่อหนี้ผูกพันไม่ทัน 31 มี.ค. 2570 รายการดังกล่าวจะถูกนำไปโอนงบประมาณรายจ่ายคืน!</span></div>
+          </div>
+
+          <div class="exp-rule-card exp-rule-red">
+            <div class="exp-rule-hd">${pinBlueSvg}<span>2. งบ พ.ร.บ. ที่กันไว้เบิกเหลื่อมปี (2570) [กันเหลื่อม] (งานที่เบิกจ่ายไม่ถึง 50%)</span></div>
+            <ul class="exp-rule-ul">
+              <li><b>เร่งรัดก่อหนี้ผูกพัน</b>รายการเงินกันที่อยู่ระหว่างจัดซื้อจัดจ้าง/สำรองเงิน CX และจัดทำ <b>PO ในระบบ New GFMIS Thai</b> ภายใน 31 ธ.ค. 2569</li>
+              <li><b>งานกันเหลื่อมที่เบิกจ่ายไม่ถึงร้อยละ 50 (รวม ${tKan50.length} งาน / ${fmtMill(sumBudget(tKan50))} ลบ.):</b> เร่งรัดให้ต้องเบิกจ่ายให้แล้วเสร็จภายใน <b>มี.ค. 2570</b></li>
+              <li><b>ย้ำมาตรการเด็ดขาด:</b> <b>ต้องสร้าง PO ในระบบ New GFMIS Thai หากไม่มี PO กระทรวงการคลังจะไม่อนุมัติขยายเวลาเบิกจ่ายต่อ (งบพับไปทันที)</b></li>
+            </ul>
+          </div>
+
+          <div class="exp-rule-card exp-rule-dark">
+            <div class="exp-rule-hd">${boltGoldSvg}<span>ข้อสั่งการเร่งด่วนสำหรับผู้บริหาร / ผอ.โครงการ ทุกหน่วยงาน สชป.11</span></div>
+            <ol class="exp-rule-ol">
+              <li>เร่งรัดพัสดุ ลงนามในสัญญา และจัดทำ <b>PO ในระบบ New GFMIS Thai</b> ทันที</li>
+              <li>ติดตามงานปีเดียว พ.ร.บ. 70 ที่ยังไม่มีเบิก (รวม ${tLt10z.length + tGe10z.length} งาน: &lt;10 ลบ. ${tLt10z.length} งาน / &ge;10 ลบ. ${tGe10z.length} งาน) ให้เบิกจ่ายตามเกณฑ์</li>
+              <li>ติดตามงานกันเหลื่อมที่เบิกจ่าย &lt; 50% (${tKan50.length} งาน) ให้เบิกจ่ายแล้วเสร็จภายใน <b>มี.ค. 2570</b> และห้ามขาด PO เด็ดขาด</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Footer -->
+    <div class="exp-footer">
+      <span>รายงานการประชุมสำนักงานชลประทานที่ 11 | ข้อมูลระบบติดตาม ${escapeHtml(DATA_DATE_TEXT)}</span>
+      <span>จัดทำโดย ส่วนแผนงาน ฝ่ายติดตามและประเมินผล สำนักงานชลประทานที่ 11</span>
+    </div>
+  `;
+  return slide;
+}
+
+async function exportSlideImage() {
+  const btn = document.getElementById('btnExportSlide');
+  const statusEl = document.getElementById('exportStatus');
+  const statusTxt = document.getElementById('exportStatusText');
+  const previewBtn = document.getElementById('btnOpenPreview');
+  const origHtml = btn.innerHTML;
+
+  try {
+    btn.disabled = true;
+    btn.innerHTML = '<span>กำลังสร้างรูปภาพ 1 หน้า Slide (4K)...</span>';
+    statusEl.classList.add('show');
+    statusTxt.style.color = '#1e40af';
+    statusTxt.textContent = 'กำลังจัดเรียงตารางและข้อมูลพอดี 1 หน้า Slide...';
+    previewBtn.style.display = 'none';
+
+    const h2c = await ensureHtml2Canvas();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    // สร้าง DOM สำหรับสไลด์ 16:9 (1920x1080) โดยเฉพาะ ไม่มีกรอบปุ่มตัวเลข
+    const staging = document.createElement('div');
+    staging.className = 'export-staging';
+    const slideEl = buildExportSlideDOM();
+    staging.appendChild(slideEl);
+    document.body.appendChild(staging);
+
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    // ตรวจสอบความสูงอัตโนมัติ (กรณีอนาคตมีจำนวนหน่วยงานเพิ่ม) ให้พอดี 1920x1080 (1 หน้า Slide 16:9 เสมอ)
+    const expTable = slideEl.querySelector('table.exp-table');
+    const expLeftCol = slideEl.querySelector('.exp-col');
+    const expBody = slideEl.querySelector('.exp-body');
+    const availableH = expBody ? expBody.clientHeight - 10 : 820;
+
+    if (expTable && expLeftCol && expLeftCol.scrollHeight > availableH) {
+      let padY = 5.0;
+      let fontSize = 14.2;
+      while (expLeftCol.scrollHeight > availableH && fontSize >= 11.0) {
+        padY = Math.max(2.2, padY - 0.5);
+        fontSize -= 0.4;
+        expTable.style.fontSize = fontSize.toFixed(1) + 'px';
+        expTable.querySelectorAll('td, th').forEach(cell => {
+          cell.style.paddingTop = padY.toFixed(1) + 'px';
+          cell.style.paddingBottom = padY.toFixed(1) + 'px';
+        });
+      }
+    }
+
+    // ตรวจสอบความกว้างตารางไม่ให้ล้นคอลัมน์ซ้าย
+    const tableBox = slideEl.querySelector('.exp-table-box');
+    if (expTable && tableBox && expTable.scrollWidth > tableBox.clientWidth) {
+      let curFont = parseFloat(window.getComputedStyle(expTable).fontSize) || 14.4;
+      while (expTable.scrollWidth > tableBox.clientWidth && curFont >= 11.0) {
+        curFont -= 0.3;
+        expTable.style.fontSize = curFont.toFixed(1) + 'px';
+        expTable.querySelectorAll('td, th').forEach(cell => {
+          cell.style.paddingLeft = '5px';
+          cell.style.paddingRight = '5px';
+        });
+      }
+    }
+
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    // ส่งออก 16:9 ระดับ 4K (1920x1080 * 2 = 3840x2160 px) คมชัดทุกตัวอักษรเมื่อส่งเข้าแชท
+    const canvas = await h2c(slideEl, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: '#eef3f8',
+      width: 1920,
+      height: 1080,
+      windowWidth: 1920,
+      windowHeight: 1080,
+      scrollX: 0,
+      scrollY: 0,
+      logging: false
+    });
+
+    document.body.removeChild(staging);
+
+    lastExportDataUrl = canvas.toDataURL('image/png');
+    lastExportFilename = 'สรุปผลงบประมาณ_สชป11_2570_1หน้าSlide.png';
+    downloadLastImage();
+
+    const wPx = canvas.width;
+    const hPx = canvas.height;
+    document.getElementById('previewDimensions').textContent = `ขนาดภาพ: ${wPx.toLocaleString()} × ${hPx.toLocaleString()} พิกเซล (16:9 4K Slide — พอดี 1 หน้า)`;
+    statusTxt.style.color = '#15803d';
+    statusTxt.textContent = `ส่งออกสำเร็จ (${wPx}×${hPx} px)`;
+    previewBtn.style.display = 'inline-block';
+  } catch (err) {
+    statusEl.classList.add('show');
+    statusTxt.style.color = '#b91c1c';
+    statusTxt.textContent = 'ส่งออกไม่สำเร็จ: ' + (err && err.message ? err.message : err);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = origHtml;
+  }
+}
+
+async function exportModalImage() {
+  const btn = document.getElementById('btnExportModalImg');
+  const origText = btn.textContent;
+  try {
+    btn.disabled = true;
+    btn.textContent = 'กำลังสร้างรูปภาพ...';
+    const h2c = await ensureHtml2Canvas();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    const modalTitle = document.getElementById('modalTitle').textContent;
+    const modalSub = document.getElementById('modalSubtitle').textContent;
+    const summaryHtml = document.getElementById('modalSummary').innerHTML;
+    const tableHtml = document.getElementById('modalCaptureArea').innerHTML;
+
+    const staging = document.createElement('div');
+    staging.className = 'export-staging';
+    staging.innerHTML = `
+      <div style="width:1400px;background:#ffffff;font-family:'Sarabun',sans-serif;border:2px solid #0f2c59;">
+        <div style="background:linear-gradient(135deg,#091d3e,#0f2c59);color:#fff;padding:16px 22px;border-bottom:4px solid #f59e0b;">
+          <div style="font-size:20px;font-weight:800;">${escapeHtml(modalTitle)}</div>
+          <div style="font-size:14px;color:#bae6fd;margin-top:2px;">${escapeHtml(modalSub)} | สำนักงานชลประทานที่ 11 (ข้อมูล ${escapeHtml(DATA_DATE_TEXT)})</div>
+        </div>
+        <div class="modal-summary" style="grid-template-columns:repeat(4,1fr);">${summaryHtml}</div>
+        <div style="padding:12px 18px 18px 18px;">${tableHtml}</div>
+      </div>
+    `;
+    document.body.appendChild(staging);
+    const target = staging.firstElementChild;
+    target.querySelectorAll('th').forEach(th => th.style.position = 'static');
+
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const h = Math.ceil(target.scrollHeight);
+    const canvas = await h2c(target, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      width: 1400,
+      height: h,
+      windowWidth: 1400,
+      windowHeight: h,
+      logging: false
+    });
+    document.body.removeChild(staging);
+
+    lastExportDataUrl = canvas.toDataURL('image/png');
+    lastExportFilename = `รายละเอียดงาน_${modalTitle.replace(/[^ก-๙a-zA-Z0-9]/g, '_')}.png`;
+    downloadLastImage();
+    document.getElementById('previewDimensions').textContent = `ขนาดภาพ: ${canvas.width.toLocaleString()} × ${canvas.height.toLocaleString()} พิกเซล (PNG ความละเอียดสูง)`;
+    openPreviewModal();
+  } catch (err) {
+    alert('ส่งออกรูปภาพไม่สำเร็จ: ' + (err && err.message ? err.message : err));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+}
+
+function exportModalCSV() {
+  const headers = [
+    'ลำดับ', 'หน่วยงาน', 'แหล่งที่มาของงบประมาณ', 'ประเภทงบประมาณ', 'ชื่องาน/ประมาณการ',
+    'ขั้นตอนจัดซื้อ-จัดจ้าง งานจ้างเหมา (AE)', 'ขั้นตอนจัดซื้อ-จัดจ้าง ซื้อวัสดุ (AS)',
+    'วงเงินงบประมาณ (บาท)', 'วงเงินจัดสรร (บาท)', 'วงเงินเบิกจ่าย (บาท)', 'ร้อยละเบิกจ่าย'
+  ];
+  const rows = [headers.join(',')];
+  currentFiltered.forEach((p, idx) => {
+    const cols = [
+      idx + 1,
+      `"${UNITS[p[0]].replace(/"/g, '""')}"`,
+      `"${SOURCES[p[1]].replace(/"/g, '""')}"`,
+      `"${BTYPES[p[2]].replace(/"/g, '""')}"`,
+      `"${p[3].replace(/"/g, '""')}"`,
+      `"${p[8].replace(/"/g, '""')}"`,
+      `"${p[9].replace(/"/g, '""')}"`,
+      p[4].toFixed(2),
+      p[5].toFixed(2),
+      p[6].toFixed(2),
+      p[7].toFixed(2)
+    ];
+    rows.push(cols.join(','));
+  });
+  const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'รายละเอียดโครงการ_สชป11.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeSettingsModal();
+    closePreviewModal();
+    closeModal();
+  }
+});
+
+// เริ่มต้นแสดงข้อมูลสำรองก่อนแล้วดึงข้อมูลสดจาก Google Sheet ทันที
+renderEntireDashboard();
+const initCfg = getSavedConfig();
+scheduleAutoRefresh(initCfg.autoRefresh);
+loadLiveData(false);
+</script>
+</body>
+</html>
