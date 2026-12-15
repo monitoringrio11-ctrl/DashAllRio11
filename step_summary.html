@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สรุปขั้นตอนการจัดซื้อจัดจ้าง สชป.11</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- ไลบรารีแปลง HTML เป็นรูปภาพ (ใช้สำหรับปุ่มดาวน์โหลด JPEG) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
+    body { background-color: #f8fafc; margin: 0; padding: 16px; color: #1e293b; padding-bottom: 60px; }
+    .container { max-width: 1400px; margin: 0 auto; }
+
+    /* 📋 การ์ดหัวเรื่อง + ปุ่มกด */
+    .header-card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header-title-group { flex: 1; min-width: 280px; }
+    h1 { margin: 0 0 8px 0; font-size: 20px; color: #0f172a; font-weight: 700; }
+    .subtitle { color: #64748b; font-size: 14px; margin: 0; }
+    .note-box { background: #eff6ff; border-left: 4px solid #2563eb; padding: 10px 14px; margin-top: 12px; border-radius: 0 6px 6px 0; font-size: 13px; color: #1e40af; line-height: 1.6; }
+
+    /* 🔘 ปุ่ม Action Buttons (รีเฟรช / พิมพ์) */
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .btn:hover { background-color: #f1f5f9; border-color: #94a3b8; }
+    .btn-refresh { color: #0284c7; border-color: #bae6fd; background-color: #f0f9ff; }
+    .btn-refresh:hover { background-color: #e0f2fe; }
+    .btn-print { color: #15803d; border-color: #bbf7d0; background-color: #f0fdf4; }
+    .btn-print:hover { background-color: #dcfce7; }
+
+    /* 🖼️ ปุ่มดาวน์โหลด JPEG ของแต่ละตาราง */
+    .btn-jpeg { color: #b45309; border-color: #fde68a; background-color: #fffbeb; padding: 6px 12px; }
+    .btn-jpeg:hover { background-color: #fef3c7; }
+    .btn-jpeg:disabled { opacity: 0.6; cursor: wait; }
+
+    /* 🏷️ กล่องแต่ละแหล่งงบประมาณ */
+    .budget-section { background: #ffffff; border-radius: 12px; padding: 16px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .budget-title { font-size: 16px; font-weight: 700; color: #1e3a8a; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+
+    /* 💬 ข้อความสรุปใต้ชื่อแหล่งงบ */
+    .budget-summary-text {
+      background-color: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #334155;
+      margin-bottom: 12px;
+      line-height: 1.7;
+    }
+    .budget-summary-text strong { color: #0f172a; }
+    .step-badge-text { display: inline-block; margin-right: 4px; }
+    .summary-clickable {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 1px 4px;
+      transition: background-color 0.15s ease;
+    }
+    .summary-clickable:hover {
+      background-color: #dbeafe;
+    }
+    .summary-clickable .cnt-num {
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 2px;
+    }
+
+    /* 📋 ตารางข้อมูล */
+    .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 6px; white-space: nowrap; }
+    th { background-color: #f1f5f9; color: #334155; font-weight: 600; }
+    tr:nth-child(even) { background-color: #f8fafc; }
+    tr:hover { background-color: #f1f5f9; }
+
+    .text-left { text-align: left; font-weight: 600; padding-left: 10px; }
+    .step-header { font-size: 12px; }
+    .step-done { background-color: #f0fdf4; color: #166534; }
+
+    /* 🔴 เน้นสีโทนแดงสำหรับขั้นตอน 1-6 ที่มีข้อมูลค้างอยู่ */
+    .pending-highlight {
+      background-color: #ffebee !important;
+      color: #c62828 !important;
+      font-weight: 700;
+      border: 1px solid #ffcdd2 !important;
+    }
+
+    .total-row { background-color: #e2e8f0 !important; font-weight: 700; color: #0f172a; }
+    .loading-box { text-align: center; padding: 40px; font-size: 16px; color: #64748b; }
+
+    /* 🖱️ เซลล์ตัวเลขที่กดดูรายชื่องานได้ */
+    td.clickable-cell {
+      cursor: pointer;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    td.clickable-cell:hover,
+    td.clickable-cell:focus-visible {
+      filter: brightness(0.95);
+      box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.55);
+      outline: none;
+    }
+    td.clickable-cell .cnt-num {
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 2px;
+    }
+
+    /* 🪟 Modal แสดงรายชื่องานและวงเงิน */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 960px;
+      max-height: 88vh;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalPop 0.16s ease-out;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .modal-meta {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .modal-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+    .modal-close-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #ffffff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-close-btn:hover { background: rgba(255, 255, 255, 0.32); }
+
+    .modal-toolbar {
+      padding: 12px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .modal-stats {
+      font-size: 13px;
+      color: #334155;
+      font-weight: 600;
+    }
+    .modal-stats strong { color: #0d47a1; }
+    .modal-search {
+      padding: 6px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      min-width: 220px;
+      flex: 1;
+      max-width: 340px;
+      outline: none;
+    }
+    .modal-search:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15); }
+
+    .modal-body {
+      padding: 0 18px 16px 18px;
+      overflow-y: auto;
+      overflow-x: auto;
+      flex: 1;
+    }
+    .modal-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .modal-table th, .modal-table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      white-space: normal;
+      vertical-align: top;
+    }
+    .modal-table thead th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      z-index: 1;
+      text-align: center;
+    }
+    .modal-table td.col-idx { text-align: center; width: 48px; color: #64748b; }
+    .modal-table td.col-ag { text-align: left; width: 165px; font-weight: 600; color: #1e293b; }
+    .modal-table td.col-step { text-align: left; width: 155px; color: #334155; }
+    .modal-table td.col-name { text-align: left; color: #0f172a; line-height: 1.45; min-width: 220px; }
+    .modal-table td.col-amt { text-align: right; width: 135px; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .modal-table tfoot td {
+      background: #eff6ff;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .step-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .step-pill-pending {
+      background: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+    }
+    .step-pill-done {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .modal-empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .modal-footer {
+      padding: 10px 18px;
+      border-top: 1px solid #e2e8f0;
+      background: #ffffff;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* 📱 มือถือ */
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .modal-backdrop { padding: 8px; }
+      .modal-card { max-height: 92vh; }
+      .modal-header { padding: 12px 14px; }
+      .modal-toolbar { padding: 10px 14px; }
+      .modal-body { padding: 0 12px 12px 12px; }
+      .modal-search { max-width: 100%; width: 100%; }
+    }
+
+    /* 🖨️ สไตล์สำหรับการพิมพ์ (Print Style) */
+    @media print {
+      body { background-color: #ffffff; padding: 0; }
+      .action-buttons, .note-box, .no-capture, .modal-backdrop { display: none !important; }
+      .header-card { box-shadow: none; border: 1px solid #e2e8f0; padding: 12px; }
+      .budget-section { box-shadow: none; border: 1px solid #cbd5e1; page-break-inside: avoid; }
+      .container { max-width: 100%; }
+      td.clickable-cell .cnt-num,
+      .summary-clickable .cnt-num { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <div class="header-title-group">
+        <h1>📋 สรุปขั้นตอนการจัดซื้อจัดจ้าง สชป.11 แยกตามแหล่งงบประมาณ</h1>
+        <p class="subtitle">จำแนกความก้าวหน้าตามขั้นตอนการดำเนินงาน และวงเงินงบประมาณปีปัจจุบัน (หน่วย: จำนวนโครงการ / ล้านบาท) — <strong>คลิกที่ตัวเลขจำนวนงาน</strong> เพื่อดูชื่องานและวงเงิน</p>
+        <div class="note-box">
+          💡 <strong>ข้อมูลจาก:</strong> ระบบติดตาม Cen-ProjectII <span id="stepUpdateInfo"></span><br>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-refresh" onclick="refreshData()">🔄 รีเฟรชข้อมูล</button>
+        <button class="btn btn-print" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+
+    <div id="contentArea">
+      <div class="loading-box">🔄 กำลังดึงข้อมูลจากระบบ...</div>
+    </div>
+  </div>
+
+  <!-- 🪟 Modal แสดงรายชื่องานและวงเงิน -->
+  <div id="jobListModal" class="modal-backdrop no-capture" onclick="handleBackdropClick(event)">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">📋 รายละเอียดโครงการ</h2>
+          <div id="modalMeta" class="modal-meta"></div>
+        </div>
+        <button class="modal-close-btn" onclick="closeJobModal()" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-toolbar">
+        <div id="modalStats" class="modal-stats"></div>
+        <input id="modalSearchInput" type="text" class="modal-search" placeholder="🔍 ค้นหาชื่องาน / หน่วยงาน / ขั้นตอน..." oninput="filterModalRows()">
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeJobModal()">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyMaCtK01tGDYP-jrq9cgUU8x071ye09-NN2YqwmQrAKIl2H_5JaoOZ1zI3s-yuo6vK/exec';
+
+    let SRC_ORDER = []; // จะถูก populate จาก SD อัตโนมัติ
+    let CURRENT_STEP_SUMMARY = {};
+    let MODAL_ITEMS = [];
+    let MODAL_CONTEXT = { showAgency: false, showStep: false, expectedCnt: 0 };
+
+    const STEP_NAMES = [
+      '1. ยังไม่ดำเนินการ',
+      '2. อนุมัติแผน',
+      '3. ประกาศ TOR',
+      '4. ประกวดราคา',
+      '5. เปิดซอง',
+      '6. อนุมัติรับราคา',
+      '7. ทำสัญญา (ผูกพัน)'
+    ];
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatAmt(val) {
+      const n = Number(val) || 0;
+      return n.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+    }
+
+    // ฟังก์ชัน Auto-Retry 3 รอบ (พร้อม cache-buster)
+    async function fetchWithRetry(url, retries = 3, delay = 1500) {
+      const sep = url.includes('?') ? '&' : '?';
+      const freshUrl = `${url}${sep}_cb=${Date.now()}`;
+      for (let i = 0; i < retries; i++) {
+        try {
+          const response = await fetch(freshUrl, { cache: 'no-store' });
+          if (response.ok) return await response.json();
+        } catch (err) {
+          if (i === retries - 1) throw err;
+          await new Promise(resolve => setTimeout(resolve, delay));
+        }
+      }
+    }
+
+    async function loadData() {
+      try {
+        const data = await fetchWithRetry(WEB_APP_URL);
+
+        if (data.error) {
+          document.getElementById('contentArea').innerHTML = `<div class="loading-box" style="color: red;">❌ เกิดข้อผิดพลาด: ${escapeHtml(data.error)}</div>`;
+          return;
+        }
+
+        // populate SRC_ORDER จาก SD อัตโนมัติ (พร้อม fallback กรณีไม่มี SD)
+        if (data.SD && data.SD.length > 0) {
+          SRC_ORDER = data.SD.map(s => s.label);
+        } else if (data.STEP_SUMMARY) {
+          const allSrcSet = new Set();
+          Object.values(data.STEP_SUMMARY).forEach(agObj => {
+            Object.keys(agObj || {}).forEach(s => allSrcSet.add(s));
+          });
+          SRC_ORDER = Array.from(allSrcSet);
+        }
+        const infoEl = document.getElementById('stepUpdateInfo');
+        if (infoEl && data.updated) {
+          const fy = data.fiscalYear ? ` | ปีงบประมาณ พ.ศ. ${data.fiscalYear}` : '';
+          infoEl.textContent = `${fy} (ข้อมูล ณ วันที่ ${data.updated})`;
+        }
+        CURRENT_STEP_SUMMARY = data.STEP_SUMMARY || {};
+        renderTables(CURRENT_STEP_SUMMARY);
+      } catch (err) {
+        document.getElementById('contentArea').innerHTML = `<div class="loading-box" style="color: red;">❌ ไม่สามารถเชื่อมต่อระบบได้ ชั่วคราว กรุณาลองใหม่อีกครั้ง</div>`;
+      }
+    }
+
+    // ฟังก์ชันสำหรับกดปุ่มรีเฟรชข้อมูล
+    async function refreshData() {
+      const container = document.getElementById('contentArea');
+      container.innerHTML = '<div class="loading-box">🔄 กำลังอัปเดตข้อมูลล่าสุด...</div>';
+      await loadData();
+    }
+
+    // 🖼️ ดาวน์โหลดตารางของแต่ละแหล่งงบประมาณเป็นไฟล์ JPEG
+    async function downloadTableJpeg(btn) {
+      const section = btn.closest('.budget-section');
+      const table = section.querySelector('table');
+      const srcName = (section.querySelector('.src-name')?.textContent || 'table').trim();
+      const oldLabel = btn.innerHTML;
+
+      btn.disabled = true;
+      btn.innerHTML = '⏳ กำลังสร้างรูป...';
+      section.setAttribute('data-capture', '1');
+
+      try {
+        if (typeof html2canvas === 'undefined') throw new Error('โหลดไลบรารี html2canvas ไม่สำเร็จ');
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+        // ความกว้างเต็มของตาราง (รวมส่วนที่เลื่อนซ้าย-ขวา)
+        const w = Math.ceil(Math.max(section.offsetWidth, table.scrollWidth + 32));
+
+        const canvas = await html2canvas(section, {
+          scale: 2,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          width: w,
+          windowWidth: w + 64,
+          ignoreElements: el => el.classList && el.classList.contains('no-capture'),
+          onclone: (doc) => {
+            const s = doc.querySelector('[data-capture="1"]');
+            s.style.width = w + 'px';
+            s.style.boxShadow = 'none';
+            s.querySelector('.table-container').style.overflow = 'visible';
+            // แก้ปัญหา html2canvas: พื้นหลังของแถวที่ 2 ในหัวตารางไปทับข้อความของเซลล์ที่ rowspan (เช่น "หน่วยงาน")
+            s.querySelectorAll('thead tr').forEach(tr => { tr.style.background = 'transparent'; });
+            // เอาเส้นขีดใต้ตอนแคปภาพออกเพื่อให้ตารางดูสะอาด
+            s.querySelectorAll('.cnt-num').forEach(el => { el.style.textDecoration = 'none'; });
+          }
+        });
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+        if (!blob) throw new Error('สร้างไฟล์รูปภาพไม่สำเร็จ');
+
+        const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
+        const safeName = srcName.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '_');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `สชป11_${safeName}_${today}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      } catch (err) {
+        console.error(err);
+        alert('❌ ไม่สามารถสร้างรูปภาพได้: ' + (err.message || err));
+      } finally {
+        section.removeAttribute('data-capture');
+        btn.disabled = false;
+        btn.innerHTML = oldLabel;
+      }
+    }
+
+    function openJobModal(src, agency, stepKey, expectedCnt) {
+      const items = [];
+      const showAgency = (agency === '__ALL__');
+      const showStep = (stepKey === 'total');
+
+      const agenciesToScan = showAgency
+        ? Object.keys(CURRENT_STEP_SUMMARY).filter(ag => CURRENT_STEP_SUMMARY[ag]?.[src]?.total?.cnt > 0)
+        : [agency];
+
+      const stepsToScan = showStep
+        ? [1, 2, 3, 4, 5, 6, 7].map(i => ({ num: i, key: `step${i}`, label: STEP_NAMES[i - 1] }))
+        : (() => {
+            const num = parseInt(stepKey.replace('step', ''), 10) || 1;
+            return [{ num, key: stepKey, label: STEP_NAMES[num - 1] || stepKey }];
+          })();
+
+      agenciesToScan.forEach(ag => {
+        const srcObj = CURRENT_STEP_SUMMARY[ag]?.[src];
+        if (!srcObj) return;
+        stepsToScan.forEach(stInfo => {
+          const stepObj = srcObj[stInfo.key];
+          if (!stepObj || !Array.isArray(stepObj.items)) return;
+          stepObj.items.forEach(entry => {
+            const name = Array.isArray(entry) ? entry[0] : (entry?.name || '');
+            const amt = Array.isArray(entry) ? Number(entry[1] || 0) : Number(entry?.amt || 0);
+            items.push({
+              agency: ag || '(ไม่ระบุหน่วยงาน)',
+              stepNum: stInfo.num,
+              stepLabel: stInfo.label,
+              name: name || '(ไม่ระบุชื่องาน)',
+              amt: amt
+            });
+          });
+        });
+      });
+
+      MODAL_ITEMS = items;
+      MODAL_CONTEXT = { showAgency, showStep, expectedCnt };
+
+      const stepTitle = showStep
+        ? 'ทุกขั้นตอน (1–7)'
+        : (STEP_NAMES[parseInt(stepKey.replace('step', ''), 10) - 1] || stepKey);
+      const agencyTitle = showAgency ? 'ทุกหน่วยงาน' : (agency || '(ไม่ระบุหน่วยงาน)');
+
+      document.getElementById('modalTitle').textContent = `📋 รายการงาน: ${stepTitle}`;
+      document.getElementById('modalMeta').innerHTML = `
+        <span class="modal-badge">🏷️ ${escapeHtml(src)}</span>
+        <span class="modal-badge">🏢 ${escapeHtml(agencyTitle)}</span>
+        <span class="modal-badge">📌 ${escapeHtml(stepTitle)}</span>
+      `;
+      document.getElementById('modalSearchInput').value = '';
+      renderModalTable(items);
+
+      document.getElementById('jobListModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function filterModalRows() {
+      const q = document.getElementById('modalSearchInput').value.trim().toLowerCase();
+      if (!q) {
+        renderModalTable(MODAL_ITEMS);
+        return;
+      }
+      const filtered = MODAL_ITEMS.filter(it =>
+        it.name.toLowerCase().includes(q) ||
+        it.agency.toLowerCase().includes(q) ||
+        it.stepLabel.toLowerCase().includes(q)
+      );
+      renderModalTable(filtered);
+    }
+
+    function renderModalTable(list) {
+      const { showAgency, showStep, expectedCnt } = MODAL_CONTEXT;
+      const bodyEl = document.getElementById('modalBody');
+      const statsEl = document.getElementById('modalStats');
+
+      const totalAmt = list.reduce((sum, it) => sum + (Number(it.amt) || 0), 0);
+      const isFiltered = list.length !== MODAL_ITEMS.length;
+      const countText = isFiltered
+        ? `<strong>${list.length.toLocaleString('th-TH')}</strong> จาก ${MODAL_ITEMS.length.toLocaleString('th-TH')} รายการ`
+        : `<strong>${list.length.toLocaleString('th-TH')}</strong> รายการ`;
+      statsEl.innerHTML = `แสดง ${countText} | วงเงินรวม <strong>${formatAmt(totalAmt)}</strong> ล้านบาท`;
+
+      if (MODAL_ITEMS.length === 0 && expectedCnt > 0) {
+        bodyEl.innerHTML = `
+          <div class="modal-empty">
+            ⚠️ ยังไม่พบรายชื่อโครงการจาก API (${expectedCnt} รายการ)<br>
+            <small>กรุณาอัปเดตและ Deploy <code>Code.gs</code> เวอร์ชันใหม่ใน Google Apps Script เพื่อให้ส่งข้อมูลรายโครงการ (<code>items</code>) มาแสดง</small>
+          </div>
+        `;
+        return;
+      }
+
+      if (list.length === 0) {
+        bodyEl.innerHTML = `<div class="modal-empty">ไม่พบรายการที่ตรงกับคำค้นหา</div>`;
+        return;
+      }
+
+      const rowsHtml = list.map((it, idx) => {
+        const pillClass = it.stepNum === 7 ? 'step-pill-done' : 'step-pill-pending';
+        return `
+          <tr>
+            <td class="col-idx">${idx + 1}</td>
+            ${showAgency ? `<td class="col-ag">${escapeHtml(it.agency)}</td>` : ''}
+            ${showStep ? `<td class="col-step"><span class="step-pill ${pillClass}">${escapeHtml(it.stepLabel)}</span></td>` : ''}
+            <td class="col-name">${escapeHtml(it.name)}</td>
+            <td class="col-amt">${formatAmt(it.amt)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const colspan = 2 + (showAgency ? 1 : 0) + (showStep ? 1 : 0);
+
+      bodyEl.innerHTML = `
+        <table class="modal-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              ${showAgency ? '<th>หน่วยงาน</th>' : ''}
+              ${showStep ? '<th>ขั้นตอน</th>' : ''}
+              <th>ชื่องาน</th>
+              <th>วงเงิน (ล้านบาท)</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot>
+            <tr>
+              <td colspan="${colspan}" style="text-align:right;">รวมทั้งสิ้น (${list.length.toLocaleString('th-TH')} รายการ)</td>
+              <td class="col-amt">${formatAmt(totalAmt)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+    }
+
+    function closeJobModal() {
+      document.getElementById('jobListModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target && e.target.id === 'jobListModal') {
+        closeJobModal();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeJobModal();
+    });
+
+    function triggerClickableElement(el) {
+      if (!el) return;
+      const src = decodeURIComponent(el.dataset.src || '');
+      const hasAgency = el.hasAttribute('data-agency');
+      const agency = decodeURIComponent(el.dataset.agency || '');
+      const stepKey = el.dataset.step || 'total';
+      const cnt = parseInt(el.dataset.cnt || '0', 10);
+      if (cnt > 0 && src && hasAgency) {
+        openJobModal(src, agency, stepKey, cnt);
+      }
+    }
+
+    // Event delegation สำหรับคลิกตัวเลขจำนวนงานในตารางและแถบสรุป
+    document.getElementById('contentArea').addEventListener('click', (e) => {
+      const target = e.target.closest('[data-clickable="1"]');
+      if (target) triggerClickableElement(target);
+    });
+
+    document.getElementById('contentArea').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const target = e.target.closest('[data-clickable="1"]');
+      if (target) {
+        e.preventDefault();
+        triggerClickableElement(target);
+      }
+    });
+
+    function buildCountTd({ cnt, amt, extraClass = '', src, agency, stepKey }) {
+      if (cnt > 0) {
+        const cls = [extraClass, 'clickable-cell'].filter(Boolean).join(' ');
+        return `<td class="${cls}"
+          data-clickable="1"
+          data-src="${encodeURIComponent(src)}"
+          data-agency="${encodeURIComponent(agency)}"
+          data-step="${stepKey}"
+          data-cnt="${cnt}"
+          tabindex="0"
+          role="button"
+          title="คลิกเพื่อดูชื่องานและวงเงิน (${cnt} รายการ)">
+          <strong class="cnt-num">${cnt}</strong><br><small>(${amt.toFixed(2)})</small>
+        </td>`;
+      }
+      return `<td class="${extraClass}">-</td>`;
+    }
+
+    function renderTables(stepSummary) {
+      const container = document.getElementById('contentArea');
+      container.innerHTML = '';
+
+      let hasData = false;
+
+      SRC_ORDER.forEach(src => {
+        const agencies = Object.keys(stepSummary).filter(ag => stepSummary[ag][src] && stepSummary[ag][src].total.cnt > 0);
+
+        if (agencies.length === 0) return;
+        hasData = true;
+
+        let sumTotal = { cnt: 0, amt: 0 };
+        let sumSteps = Array(7).fill(null).map(() => ({ cnt: 0, amt: 0 }));
+
+        let rowsHtml = '';
+        agencies.forEach(ag => {
+          const item = stepSummary[ag][src];
+          sumTotal.cnt += item.total.cnt;
+          sumTotal.amt += item.total.amt;
+
+          let stepsTd = '';
+          for (let i = 1; i <= 7; i++) {
+            const st = item[`step${i}`];
+            sumSteps[i-1].cnt += st.cnt;
+            sumSteps[i-1].amt += st.amt;
+
+            const isPendingAndHasData = (i <= 6 && st.cnt > 0);
+            const cellClass = isPendingAndHasData ? 'pending-highlight' : (i === 7 ? 'step-done' : '');
+
+            stepsTd += buildCountTd({
+              cnt: st.cnt,
+              amt: st.amt,
+              extraClass: cellClass,
+              src,
+              agency: ag,
+              stepKey: `step${i}`
+            });
+          }
+
+          const totalTd = buildCountTd({
+            cnt: item.total.cnt,
+            amt: item.total.amt,
+            src,
+            agency: ag,
+            stepKey: 'total'
+          });
+
+          rowsHtml += `<tr>
+            <td class="text-left">${escapeHtml(ag || '(ไม่ระบุหน่วยงาน)')}</td>
+            ${totalTd}
+            ${stepsTd}
+          </tr>`;
+        });
+
+        // คำนวณสรุปข้อความประจำแหล่งงบประมาณ (คลิกที่ตัวเลขเพื่อดูรายชื่องานได้เช่นกัน)
+        let summaryTextParts = [];
+        STEP_NAMES.forEach((name, idx) => {
+          const count = sumSteps[idx].cnt;
+          if (count > 0) {
+            const style = (idx < 6) ? 'color: #c62828; font-weight: bold;' : 'color: #15803d; font-weight: bold;';
+            summaryTextParts.push(
+              `<span class="step-badge-text summary-clickable"
+                data-clickable="1"
+                data-src="${encodeURIComponent(src)}"
+                data-agency="${encodeURIComponent('__ALL__')}"
+                data-step="step${idx + 1}"
+                data-cnt="${count}"
+                tabindex="0"
+                role="button"
+                title="คลิกเพื่อดูชื่องานและวงเงิน (${count} รายการ)"><b>${name}:</b> <span class="cnt-num" style="${style}">${count}</span> รายการ</span>`
+            );
+          }
+        });
+
+        const summaryTextHtml = `
+          <div class="budget-summary-text">
+            📌 <strong>สรุปจำนวนโครงการ:</strong>
+            <span class="summary-clickable"
+              data-clickable="1"
+              data-src="${encodeURIComponent(src)}"
+              data-agency="${encodeURIComponent('__ALL__')}"
+              data-step="total"
+              data-cnt="${sumTotal.cnt}"
+              tabindex="0"
+              role="button"
+              title="คลิกเพื่อดูชื่องานและวงเงินทั้งหมด (${sumTotal.cnt} รายการ)">รวม <strong class="cnt-num">${sumTotal.cnt}</strong> รายการ (${sumTotal.amt.toFixed(2)} ล้านบาท)</span>
+            ${summaryTextParts.length > 0 ? ' ➔ ' + summaryTextParts.join(' | ') : ''}
+          </div>
+        `;
+
+        // แถวสรุปรวมท้ายตาราง
+        let totalStepsTd = '';
+        for (let i = 0; i < 7; i++) {
+          const st = sumSteps[i];
+          const isPendingAndHasData = (i < 6 && st.cnt > 0);
+          const cellClass = isPendingAndHasData ? 'pending-highlight' : '';
+
+          if (st.cnt > 0) {
+            totalStepsTd += buildCountTd({
+              cnt: st.cnt,
+              amt: st.amt,
+              extraClass: cellClass,
+              src,
+              agency: '__ALL__',
+              stepKey: `step${i + 1}`
+            });
+          } else {
+            totalStepsTd += `<td class="${cellClass}"><strong>0</strong><br><small>(0.00)</small></td>`;
+          }
+        }
+
+        const grandTotalTd = buildCountTd({
+          cnt: sumTotal.cnt,
+          amt: sumTotal.amt,
+          src,
+          agency: '__ALL__',
+          stepKey: 'total'
+        });
+
+        const tableHtml = `
+          <div class="budget-section">
+            <div class="budget-title">
+              <span>🏷️ แหล่งงบประมาณ: <span class="src-name">${escapeHtml(src)}</span></span>
+              <button class="btn btn-jpeg no-capture" onclick="downloadTableJpeg(this)">🖼️ ดาวน์โหลด JPEG</button>
+            </div>
+            ${summaryTextHtml}
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th rowspan="2" style="width: 18%;">หน่วยงาน</th>
+                    <th rowspan="2" style="width: 10%;">รวมทั้งหมด<br><small>(โครงการ / ล้านบาท)</small></th>
+                    <th colspan="7">ขั้นตอนการดำเนินงาน (โครงการ / วงเงิน)</th>
+                  </tr>
+                  <tr>
+                    <th class="step-header">${STEP_NAMES[0]}</th>
+                    <th class="step-header">${STEP_NAMES[1]}</th>
+                    <th class="step-header">${STEP_NAMES[2]}</th>
+                    <th class="step-header">${STEP_NAMES[3]}</th>
+                    <th class="step-header">${STEP_NAMES[4]}</th>
+                    <th class="step-header">${STEP_NAMES[5]}</th>
+                    <th class="step-header" style="background-color: #dcfce7; color: #15803d;">${STEP_NAMES[6]}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                  <tr class="total-row">
+                    <td class="text-left">รวมทั้งสิ้น</td>
+                    ${grandTotalTd}
+                    ${totalStepsTd}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        container.innerHTML += tableHtml;
+      });
+
+      if (!hasData) {
+        container.innerHTML = '<div class="loading-box">⚠️ ไม่พบข้อมูลสำหรับสร้างตารางสรุปขั้นตอน</div>';
+      }
+    }
+
+    window.onload = loadData;
+  </script>
+</body>
+</html>
